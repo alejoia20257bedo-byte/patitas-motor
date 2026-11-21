@@ -1997,3 +1997,401 @@ The design separates queue operations, reception decisions, and time simulation 
 The manual calculations show that emergency patients have an expected average waiting time of **8.33 minutes**, compared with **58.75 minutes** for general patients.
 
 The final verification step is to execute the JavaScript simulation and confirm that its actual output matches these expected results.
+
+# Day 2 — Mini-Challenge 7: Stack and Undo/Redo System
+
+## 1. Objective
+
+The objective of this challenge was to implement a Stack data structure using the LIFO (Last In, First Out) principle and use two stacks to build an Undo/Redo system for the Patitas veterinary clinic.
+
+The system allows the receptionist to:
+
+- Add medical appointments to a pet's clinical history.
+- Delete existing appointments.
+- Undo the most recent change.
+- Redo an action that was previously undone.
+
+An important rule is that performing a new action after an undo must clear the redo history.
+
+## 2. Stack Implementation
+
+**File:** `src/Pila.js`
+
+I implemented the `Stack` class using linked nodes and reused the existing `Nodo` class from previous challenges.
+
+### Why I Chose Linked Nodes
+
+I chose a node-based implementation because:
+
+1. It reuses the existing `Nodo` class.
+2. It reinforces my understanding of linked structures and references.
+3. It provides O(1) worst-case time complexity for all five required stack operations.
+4. It allows insertion and removal directly at the top without traversing the structure.
+
+The stack uses two properties:
+
+- `top`: References the most recently added node.
+- `size`: Tracks the number of elements.
+
+### Implemented Methods
+
+| Method | Description | Complexity |
+|---|---|---|
+| `push(data)` | Adds an element to the top | O(1) |
+| `pop()` | Removes and returns the top element | O(1) |
+| `peek()` | Returns the top element without removing it | O(1) |
+| `isEmpty()` | Checks whether the stack is empty | O(1) |
+| `getSize()` | Returns the number of elements | O(1) |
+
+### LIFO Example
+
+After pushing A, B, and C:
+
+```text
+TOP
+ |
+ v
+[C] → [B] → [A] → null
+```
+
+Calling `pop()` removes C first.
+
+The resulting stack is:
+
+```text
+TOP
+ |
+ v
+[B] → [A] → null
+```
+
+This demonstrates the LIFO principle: the last element inserted is the first one removed.
+
+## 3. Stack Testing
+
+**File:** `tests/pila.js`
+
+The stack tests cover:
+
+- Empty-stack behavior.
+- Inserting elements using `push()`.
+- Removing elements in LIFO order.
+- Reading the top element using `peek()`.
+- Updating the size correctly.
+- Returning `null` when popping or peeking at an empty stack.
+
+Node.js's built-in `assert` module is used to compare actual values against expected values.
+
+The test command is:
+
+```bash
+node tests/pila.js
+```
+
+## 4. Linked List Improvements
+
+**File:** `src/ListaEnlazada.js`
+
+To support reversible changes, I extended my existing linked list with two methods.
+
+### `indexOf(condition)`
+
+Searches the list for the first element matching a condition and returns its index.
+
+If no element matches, the method returns `-1`.
+
+**Time complexity: O(n)**
+
+Example:
+
+```text
+Index:    0     1     2
+          A  →  B  →  C
+
+indexOf(B) = 1
+```
+
+### `insertAt(index, data)`
+
+Inserts an element at a specified position.
+
+It handles:
+
+- Insertion at the beginning.
+- Insertion in the middle.
+- Insertion at the end.
+- Invalid indexes.
+
+This method is essential for restoring deleted appointments to their original positions.
+
+**Time complexity: O(n) in the worst case**, with O(1) insertion at the beginning or end.
+
+## 5. Clinical Registry Improvements
+
+**File:** `src/RegistroClinico.js`
+
+I added the `getHistory(pet)` method to retrieve the linked list containing a pet's medical appointments.
+
+If the pet has no registered clinical history, the method returns `null`.
+
+This allows the Editor to reuse existing linked-list methods instead of implementing another storage structure.
+
+## 6. Editor Implementation
+
+**File:** `src/Editor.js`
+
+The `Editor` class uses composition to combine three objects:
+
+- `registry`: An instance of `ClinicalRegistry`.
+- `undoStack`: Stores actions that can be reversed.
+- `redoStack`: Stores undone actions that can be reapplied.
+
+### `add(pet, appointment)`
+
+Adds a new appointment to a pet's clinical history.
+
+It then creates an action object describing the addition and pushes that action onto the undo stack.
+
+Finally, it clears the redo stack because a new action has occurred.
+
+### `delete(pet, condition)`
+
+Finds an appointment matching the supplied condition.
+
+Before deleting it, the editor records its original index.
+
+After deletion, it stores an action containing:
+
+- The action type.
+- The pet.
+- The deleted appointment.
+- The original index.
+
+This information allows the appointment to be restored accurately.
+
+### `undo()`
+
+Removes the most recent action from the undo stack and reverses its effect.
+
+- If the action was an addition, the appointment is removed.
+- If the action was a deletion, the appointment is restored at its original index.
+
+After reversing the action, it is pushed onto the redo stack.
+
+If the undo stack is empty, the method returns `null`.
+
+### `redo()`
+
+Removes the most recent action from the redo stack and reapplies it.
+
+- If the action was an addition, the appointment is added again.
+- If the action was a deletion, the appointment is removed again.
+
+After reapplying the action, it is pushed back onto the undo stack.
+
+If the redo stack is empty, the method returns `null`.
+
+## 7. Reversible Action Objects
+
+Each action is stored as a JavaScript object containing the information necessary to reverse it.
+
+An addition is represented by:
+
+```javascript
+{
+    type: "add",
+    pet: "Lola",
+    appointment: appointmentA
+}
+```
+
+A deletion also includes the original position:
+
+```javascript
+{
+    type: "delete",
+    pet: "Lola",
+    appointment: appointmentA,
+    index: 0
+}
+```
+
+The editor uses the appointment's object reference to identify the exact appointment when removing it.
+
+The original index is important when undoing deletions because appointments must return to their original positions rather than being appended to the end.
+
+## 8. Required Eight-Step Test Sequence
+
+**Test file:** `tests/editor.js`
+
+The assignment requires the following sequence:
+
+1. Add A.
+2. Add B.
+3. Delete A.
+4. Undo.
+5. Undo.
+6. Redo.
+7. Add C.
+8. Redo.
+
+All appointments belong to Lola.
+
+### Expected Trace
+
+The stack contents below are displayed from **top to bottom**.
+
+| Step | Action | Clinical History | Undo Stack | Redo Stack |
+|---|---|---|---|---|
+| 1 | Add A | A | Add A | Empty |
+| 2 | Add B | A → B | Add B, Add A | Empty |
+| 3 | Delete A | B | Delete A, Add B, Add A | Empty |
+| 4 | Undo | A → B | Add B, Add A | Delete A |
+| 5 | Undo | A | Add A | Add B, Delete A |
+| 6 | Redo | A → B | Add B, Add A | Delete A |
+| 7 | Add C | A → B → C | Add C, Add B, Add A | Empty |
+| 8 | Redo | A → B → C | Add C, Add B, Add A | Empty |
+
+### Explanation of the Sequence
+
+**Step 1 — Add A**
+
+Appointment A is added to Lola's history and recorded in the undo stack.
+
+**Step 2 — Add B**
+
+Appointment B is appended after A. Its addition becomes the most recent undoable action.
+
+**Step 3 — Delete A**
+
+Appointment A is removed. Its original index, 0, is saved in the action object.
+
+**Step 4 — Undo**
+
+The deletion of A is reversed. A returns to index 0, restoring the history to A → B.
+
+The deletion action moves to the redo stack.
+
+**Step 5 — Undo**
+
+The addition of B is reversed. B is removed, leaving only A.
+
+The addition of B moves to the top of the redo stack.
+
+**Step 6 — Redo**
+
+The addition of B is reapplied. Lola's history becomes A → B.
+
+The action moves back to the undo stack.
+
+**Step 7 — Add C**
+
+Appointment C is added to Lola's history.
+
+Because this is a new action, the redo stack is cleared.
+
+The history becomes A → B → C.
+
+**Step 8 — Redo**
+
+The redo stack is empty, so `redo()` returns `null`.
+
+No appointments are added or removed.
+
+The clinical history remains A → B → C.
+
+## 9. Expected Final State
+
+At the end of the test sequence:
+
+**Clinical history:**
+
+```text
+A → B → C
+```
+
+**Undo stack (top first):**
+
+```text
+Add C
+Add B
+Add A
+```
+
+**Redo stack:**
+
+```text
+Empty
+```
+
+The last Redo operation must not change the history.
+
+## 10. Verification Checklist
+
+The following criteria must be checked against the actual program output:
+
+- [ ] All five Stack operations behave correctly.
+- [ ] Stack operations have O(1) time complexity.
+- [ ] Undo reverses the most recent action.
+- [ ] Undoing a deletion restores the original position.
+- [ ] Redo reapplies the most recently undone action.
+- [ ] New actions clear the redo stack.
+- [ ] The clinical history matches the expected state after every step.
+- [ ] Empty undo and redo operations return `null`.
+- [ ] The final history is A → B → C.
+- [ ] The final Redo operation makes no changes.
+
+### Execution
+
+```bash
+node tests/pila.js
+node tests/editor.js
+```
+
+**Verification status:** To be confirmed against test execution.
+
+## 11. Challenges and Lessons Learned
+
+During this challenge, I learned several important concepts.
+
+### Stack vs. Queue
+
+A queue uses FIFO, while a stack uses LIFO.
+
+This makes stacks particularly useful when the most recent action must be processed first.
+
+### Composition
+
+The Editor contains a clinical registry and two stack instances.
+
+This design allows each class to focus on its own responsibilities.
+
+### Reversible Actions
+
+Reversing an operation requires storing enough information to restore the previous state.
+
+For deletions, saving the appointment alone is not enough. Its original index must also be preserved.
+
+### Object Identity
+
+Two appointments may contain identical information while representing different objects.
+
+Comparing object references helps distinguish the exact appointment involved in an action.
+
+### Clearing Redo History
+
+A new action after an undo creates a different editing sequence.
+
+Therefore, previously undone actions must no longer be available for Redo.
+
+## 12. Conclusion
+
+In Mini-Challenge 7, I implemented a node-based Stack and designed an Undo/Redo system using two independent stacks.
+
+The Editor combines the existing clinical registry, linked lists, and reversible action objects to support adding, deleting, undoing, and redoing appointments.
+
+The expected eight-step sequence ends with the clinical history A → B → C and an empty redo stack.
+
+This challenge demonstrates how multiple data structures can work together to implement a familiar feature used in text editors and other applications.
+
+The next challenge will integrate reception management, clinical histories, and Undo/Redo functionality into a complete veterinary clinic simulation.

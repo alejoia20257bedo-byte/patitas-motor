@@ -13,6 +13,9 @@ class ClinicalRegistry {
         const petHistory = this.registry.get(pet);
         petHistory.addAtTheEnd(appointment);
     }
+    getHistory(pet) {
+        return this.registry.get(pet) ?? null;
+    }
 }
 
 module.exports = ClinicalRegistry;

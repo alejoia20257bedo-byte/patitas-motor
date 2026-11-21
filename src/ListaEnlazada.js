@@ -1,7 +1,7 @@
 const Nodo = require("../src/Nodo");
 
 class LinkedList {
-    constructor(){
+    constructor() {
         this.head = null;
         this.tail = null;
         this.size = 0;
@@ -30,7 +30,7 @@ class LinkedList {
     }
     traverse(callback) {
         let currentNode = this.head;
-        while(currentNode !== null){
+        while (currentNode !== null) {
             callback(currentNode.data);
             currentNode = currentNode.next;
         }
@@ -50,8 +50,8 @@ class LinkedList {
     }
     search(condition) {
         let current = this.head;
-        while(current !== null){
-            if(condition(current.data)){
+        while (current !== null) {
+            if (condition(current.data)) {
                 return current.data;
             }
             current = current.next;
@@ -60,12 +60,12 @@ class LinkedList {
     }
     insertAfter(condition, data) {
         let current = this.head;
-        while(current !== null){
-            if(condition(current.data)){
+        while (current !== null) {
+            if (condition(current.data)) {
                 const newNode = new Nodo(data);
                 newNode.next = current.next;
                 current.next = newNode;
-                if(current === this.tail){
+                if (current === this.tail) {
                     this.tail = newNode;
                 }
                 this.size++;
@@ -77,11 +77,11 @@ class LinkedList {
     delete(condition) {
         let previous = null
         let current = this.head
-        while(current !== null){
-            if(condition(current.data)){
-                if(current === this.head){
+        while (current !== null) {
+            if (condition(current.data)) {
+                if (current === this.head) {
                     this.head = current.next;
-                }else{
+                } else {
                     previous.next = current.next;
                 }
                 if (current === this.tail) {
@@ -94,6 +94,40 @@ class LinkedList {
             current = current.next;
         }
         return null;
+    }
+    indexOf(condition) {
+        let current = this.head;
+        let index = 0;
+        while (current !== null) {
+            if (condition(current.data)) {
+                return index;
+            }
+            current = current.next;
+            index++;
+        }
+        return -1;
+    }
+    insertAt(index, data) {
+        if (!Number.isInteger(index) || index < 0 || index > this.size) {
+            return false;
+        }
+        if (index === 0) {
+            this.addAtTheBeginning(data);
+            return true;
+        }
+        if (index === this.size) {
+            this.addAtTheEnd(data);
+            return true;
+        }
+        let previous = this.head;
+        for (let i = 0; i < index - 1; i++) {
+            previous = previous.next;
+        }
+        const newNode = new Nodo(data);
+        newNode.next = previous.next;
+        previous.next = newNode;
+        this.size++;
+        return true;
     }
 }
 
