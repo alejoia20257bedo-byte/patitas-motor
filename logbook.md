@@ -364,3 +364,158 @@ Here, **n** represents the number of nodes in the linked list.
 A linked list can efficiently insert elements at either end by maintaining direct references to its first and last nodes.
 
 Unlike traversal, insertion at the beginning or end does not require visiting existing nodes. This makes both operations O(1), even when the list contains many medical appointments.
+
+# Mini-Challenge 2 — Implementation and Test Results
+
+## 1. Implementation Overview
+
+In this challenge, I implemented a singly linked list in JavaScript using the `LinkedList` class and the `Nodo` class from Mini-Challenge 1.
+
+The main objective was to automate the insertion of nodes at the beginning and end of a linked list without traversing existing nodes.
+
+The `LinkedList` class maintains three properties:
+
+- **`head`:** References the first node in the list.
+- **`tail`:** References the last node in the list.
+- **`size`:** Keeps track of the total number of nodes.
+
+When a new linked list is created, both `head` and `tail` are initialized to `null`, and `size` is initialized to `0`.
+
+## 2. Implemented Methods
+
+### `addAtTheEnd(data)`
+
+Creates a new node and inserts it at the end of the list.
+
+If the list is empty, both `head` and `tail` reference the new node.
+
+Otherwise, the previous tail's `next` property is updated to reference the new node, and `tail` is updated.
+
+Finally, `size` increases by one.
+
+**Time complexity: O(1)** because no traversal is required.
+
+### `addAtTheBeginning(data)`
+
+Creates a new node and inserts it at the beginning of the list.
+
+If the list is empty, both `head` and `tail` reference the new node.
+
+Otherwise, the new node's `next` property references the previous head, and `head` is updated to the new node.
+
+Finally, `size` increases by one.
+
+**Time complexity: O(1)** because only a fixed number of references are updated.
+
+### `traverse(callback)`
+
+Visits every node in the linked list, starting from `head`.
+
+During each iteration, the method executes the provided callback with the current node's data and moves to the next node.
+
+The traversal stops when the current node becomes `null`.
+
+**Time complexity: O(n)** because every node must be visited.
+
+### `toArray()`
+
+Converts the linked list into a JavaScript array containing the data stored in each node.
+
+This method reuses `traverse(callback)` and uses `push()` to collect the elements in their original order.
+
+**Time complexity: O(n)** because all nodes must be visited.
+
+### `isEmpty()`
+
+Returns `true` when the list contains zero nodes and `false` otherwise.
+
+**Time complexity: O(1)** because it only checks the `size` property.
+
+### `getSize()`
+
+Returns the number of nodes currently stored in the list.
+
+**Time complexity: O(1)** because the size is maintained during insertion.
+
+## 3. Time Complexity Analysis
+
+| Method | Time Complexity | Extra Space |
+|---|---|---|
+| `addAtTheEnd(data)` | O(1) | O(1) |
+| `addAtTheBeginning(data)` | O(1) | O(1) |
+| `traverse(callback)` | O(n) | O(1)* |
+| `toArray()` | O(n) | O(n) |
+| `isEmpty()` | O(1) | O(1) |
+| `getSize()` | O(1) | O(1) |
+
+*n represents the number of nodes. The traversal complexity assumes the callback performs constant-time work and uses constant additional space.*
+
+Both insertion methods have O(1) complexity because the list stores direct references to its first and last nodes.
+
+## 4. Test Cases
+
+I created six test scenarios in `tests/list.js` using Node.js's built-in `assert` module.
+
+Each test checks the list's expected data order, head value, tail value, and size.
+
+### Test Results
+
+| Test | Scenario | Expected Order | Result |
+|---|---|---|---|
+| 1 | Insert at end of empty list | A | Passed |
+| 2 | Insert at end of one-node list | A → B | Passed |
+| 3 | Insert at end of multi-node list | A → B → C → D | Passed |
+| 4 | Insert at beginning of empty list | A | Passed |
+| 5 | Insert at beginning of one-node list | B → A | Passed |
+| 6 | Insert at beginning of multi-node list | D → A → B → C | Passed |
+
+### Console Output
+
+```text
+✅ Test 1 passed
+✅ Test 2 passed
+✅ Test 3 passed
+✅ Test 4 passed
+✅ Test 5 passed
+✅ Test 6 passed
+
+🎉 All six linked list tests passed!
+```
+
+**Result: 6 out of 6 tests passed (100%).**
+
+The tests completed without assertion errors, confirming that the checked operations produced the expected results.
+
+## 5. Key Observations
+
+1. Maintaining both `head` and `tail` allows efficient insertion at either end of the linked list.
+2. Inserting the first node requires updating both references because the node is simultaneously the first and last element.
+3. Inserting at the beginning does not change the tail when the list is nonempty.
+4. Inserting at the end does not change the head when the list is nonempty.
+5. Updating `size` after each insertion allows the list's length to be retrieved without traversal.
+6. Using callbacks makes the traversal method reusable for different operations.
+7. The `toArray()` method demonstrates how an existing traversal method can be reused instead of duplicating code.
+
+## 6. What I Learned
+
+During this challenge, I practiced:
+
+- Creating and managing a linked list using JavaScript classes.
+- Understanding object references and how nodes connect.
+- Implementing constant-time insertion operations.
+- Using `head` and `tail` to manage the first and last nodes.
+- Passing arrow functions as callbacks.
+- Reusing methods to avoid unnecessary code duplication.
+- Converting linked-list data into arrays.
+- Testing data structures using assertions.
+- Analyzing algorithmic time and space complexity.
+
+## 7. Conclusion
+
+This challenge helped me understand how a linked list can efficiently manage elements without requiring manual connections.
+
+By maintaining references to both the head and tail, I implemented insertion at either end in O(1) time.
+
+All six required test scenarios passed, confirming the expected insertion order and the tested head, tail, and size values.
+
+The next challenge will extend this data structure by implementing searching, insertion in the middle, and deletion operations.

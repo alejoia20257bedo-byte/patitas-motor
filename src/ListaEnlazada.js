@@ -28,9 +28,20 @@ class LinkedList {
         }
         this.size++;
     }
-    // 2. Exercise 6 — Implementing traverse(callback)
-    traverse() {}
-    toArray() {}
+    traverse(callback) {
+        let currentNode = this.head;
+        while(currentNode !== null){
+            callback(currentNode.data);
+            currentNode = currentNode.next;
+        }
+    }
+    toArray() {
+        let result = [];
+        this.traverse((eachData) => {
+            result.push(eachData)
+        });
+        return result
+    }
     isEmpty() {
         return this.size === 0;
     }
@@ -39,3 +50,4 @@ class LinkedList {
     }
 }
 
+module.exports = LinkedList;
