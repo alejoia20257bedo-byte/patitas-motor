@@ -519,3 +519,394 @@ By maintaining references to both the head and tail, I implemented insertion at 
 All six required test scenarios passed, confirming the expected insertion order and the tested head, tail, and size values.
 
 The next challenge will extend this data structure by implementing searching, insertion in the middle, and deletion operations.
+
+# Mini-Challenge 3 — Deletion Diagrams
+
+## 1. Objective
+
+The goal of this challenge is to extend the existing singly linked list by implementing three new operations:
+
+- **`search(condition)`**: Find the first element that satisfies a condition.
+- **`insertAfter(condition, data)`**: Insert a new node after the first node that satisfies a condition.
+- **`delete(condition)`**: Remove the first node that satisfies a condition.
+
+Before implementing deletion, I will analyze how node references must change to avoid breaking the linked list.
+
+## 2. Understanding Node Deletion
+
+In a singly linked list, each node contains:
+
+- `data`: The information stored in the node.
+- `next`: A reference to the next node.
+
+Deleting a node requires updating the appropriate references so that the remaining nodes stay connected.
+
+During traversal, two variables are useful:
+
+- **`current`**: References the node being examined.
+- **`previous`**: References the node immediately before `current`.
+
+The following diagrams illustrate the three main deletion scenarios.
+
+## 3. Case 1 — Deleting the Head
+
+### Before deletion
+
+```text
+head
+ |
+ v
+[A] → [B] → [C] → null
+              ^
+              |
+             tail
+
+size = 3
+```
+
+### After deleting A
+
+```text
+head
+ |
+ v
+[B] → [C] → null
+       ^
+       |
+      tail
+
+size = 2
+```
+
+### Reference changes
+
+1. The `head` reference changes from A to B.
+2. The `tail` reference remains C.
+3. The `size` decreases from 3 to 2.
+4. Node A is no longer part of the linked list.
+
+**Explanation:** Since A is the first node, there is no previous node to update. The head must point directly to A's successor.
+
+## 4. Case 2 — Deleting a Middle Node
+
+### Before deletion
+
+```text
+head
+ |
+ v
+[A] → [B] → [C] → null
+              ^
+              |
+             tail
+
+previous = A
+current  = B
+
+size = 3
+```
+
+### After deleting B
+
+```text
+head
+ |
+ v
+[A] ──────→ [C] → null
+             ^
+             |
+            tail
+
+size = 2
+```
+
+### Reference changes
+
+1. A's `next` reference changes from B to C.
+2. The `head` remains A.
+3. The `tail` remains C.
+4. The `size` decreases from 3 to 2.
+5. Node B is no longer reachable through the list.
+
+**Explanation:** The previous node must point to the node after the one being deleted. This allows the traversal to skip B without losing access to C.
+
+## 5. Case 3 — Deleting the Tail
+
+### Before deletion
+
+```text
+head
+ |
+ v
+[A] → [B] → [C] → null
+              ^
+              |
+             tail
+
+previous = B
+current  = C
+
+size = 3
+```
+
+### After deleting C
+
+```text
+head
+ |
+ v
+[A] → [B] → null
+       ^
+       |
+      tail
+
+size = 2
+```
+
+### Reference changes
+
+1. B's `next` reference becomes `null`.
+2. The `tail` reference changes from C to B.
+3. The `head` remains A.
+4. The `size` decreases from 3 to 2.
+5. Node C is no longer part of the linked list.
+
+**Explanation:** Since this is a singly linked list, the tail does not contain a reference to the previous node. Therefore, the list must be traversed to locate the node before the tail.
+
+## 6. Special Case — Deleting the Only Node
+
+### Before deletion
+
+```text
+head ─┐
+      v
+     [A] → null
+      ^
+tail ─┘
+
+size = 1
+```
+
+### After deleting A
+
+```text
+head → null
+tail → null
+
+size = 0
+```
+
+### Reference changes
+
+1. Both `head` and `tail` become `null`.
+2. `size` decreases from 1 to 0.
+3. The linked list becomes empty.
+
+**Explanation:** A single node represents both the beginning and the end of the list. Removing it must reset both references.
+
+## 7. Expected Edge-Case Behavior
+
+| Scenario | Expected behavior |
+|---|---|
+| Delete from an empty list | Return `null`; list remains empty |
+| Delete the only node | Both `head` and `tail` become `null` |
+| Delete the head | Move `head` to the next node |
+| Delete a middle node | Connect the previous node to the following node |
+| Delete the tail | Update `tail` to the previous node |
+| Delete nonexistent data | Return `null`; leave the list unchanged |
+| Insert after the tail | Update `tail` to the newly inserted node |
+
+## 8. Preliminary Complexity Analysis
+
+| Operation | Expected time complexity | Explanation |
+|---|---|---|
+| `search(condition)` | O(n) | May need to examine every node |
+| `insertAfter(condition, data)` | O(n) | Must search for a matching node before insertion |
+| `delete(condition)` | O(n) | May need to traverse the list to find the node and its predecessor |
+
+Although inserting a node after a known node takes O(1), locating that node using a condition requires O(n) time in the worst case.
+
+Similarly, removing a known head node takes O(1), but deleting the tail requires locating its predecessor, which takes O(n) time in a singly linked list.
+
+These complexities assume the condition functions execute in O(1) time.
+
+## 9. Conclusion
+
+The main challenge of deleting nodes is maintaining the correct references between the remaining elements.
+
+Before implementing deletion, I identified three essential rules:
+
+1. If the head is deleted, update `head`.
+2. If a middle node is deleted, reconnect the previous and following nodes.
+3. If the tail is deleted, update `tail` and ensure the new tail's `next` is `null`.
+
+The implementation must also update `size` correctly and handle empty lists and lists with only one node.
+
+These diagrams will serve as a reference when implementing and testing the deletion method.
+
+# Mini-Challenge 3 — Implementation and Test Results
+
+## 1. Project Overview
+
+In this challenge, I extended the `LinkedList` class from Mini-Challenge 2 by implementing three new methods:
+
+- `search(condition)`
+- `insertAfter(condition, data)`
+- `delete(condition)`
+
+The objective was to allow searching, inserting, and deleting elements in a singly linked list while maintaining correct references between nodes.
+
+These operations are useful for managing veterinary medical records when appointments need to be found, added between existing appointments, or removed due to registration errors.
+
+## 2. Implementation Details
+
+### 2.1. `search(condition)`
+
+This method searches for the first node whose data satisfies a given condition.
+
+**How it works:**
+
+1. Starts at the head of the linked list.
+2. Traverses the nodes using a `while` loop.
+3. Evaluates the provided condition against each node's data.
+4. Returns the first matching data item.
+5. Returns `null` if no matching element exists.
+
+This method does not modify the linked list.
+
+**Time complexity:** O(n) in the worst case.
+
+### 2.2. `insertAfter(condition, data)`
+
+This method inserts a new node after the first node whose data satisfies a condition.
+
+**How it works:**
+
+1. Traverses the list looking for the first matching node.
+2. Creates a new node containing the provided data.
+3. Connects the new node to the matching node's successor.
+4. Updates the matching node's `next` reference to point to the new node.
+5. Updates `tail` if insertion occurs after the last node.
+6. Increases `size` by one.
+
+If no matching node exists, the list remains unchanged.
+
+**Time complexity:** O(n) in the worst case.
+
+Although updating the references takes O(1), finding the insertion position may require traversing the entire list.
+
+### 2.3. `delete(condition)`
+
+This method removes the first node whose data satisfies a condition and returns the deleted data.
+
+**How it works:**
+
+1. Initializes two references: `previous` and `current`.
+2. Traverses the list until a matching node is found.
+3. If the matching node is the head, updates `head` to reference the following node.
+4. Otherwise, updates `previous.next` to skip the matching node.
+5. If the deleted node is the tail, updates `tail` to reference `previous`.
+6. Decreases `size` by one.
+7. Returns the deleted node's data.
+
+If the list is empty or no matching node exists, the method returns `null` without modifying the list.
+
+**Time complexity:** O(n) in the worst case.
+
+## 3. Reference Management
+
+Correct reference management is essential when modifying a singly linked list.
+
+The deletion method handles the following situations:
+
+| Situation | Reference update |
+|---|---|
+| Delete the head | `head` moves to the next node |
+| Delete a middle node | `previous.next` skips the deleted node |
+| Delete the tail | `tail` becomes `previous` |
+| Delete the only node | Both `head` and `tail` become `null` |
+| Delete nonexistent data | No changes |
+
+After successful deletion, the list's size decreases by one.
+
+### Why does deleting the tail require traversal?
+
+In a singly linked list, each node contains a reference to the next node, but not to the previous node.
+
+Although the `tail` property allows direct access to the last node, it does not provide access to the node immediately before it.
+
+Therefore, deleting the tail requires traversing the list from the head to locate its predecessor.
+
+This operation takes **O(n) time**, where n represents the number of nodes.
+
+## 4. Time Complexity Analysis
+
+| Method | Best Case | Worst Case | Extra Space |
+|---|---|---|---|
+| `search(condition)` | O(1) | O(n) | O(1) |
+| `insertAfter(condition, data)` | O(1) | O(n) | O(1) |
+| `delete(condition)` | O(1) | O(n) | O(1) |
+
+These complexities assume that evaluating the condition function takes O(1) time.
+
+### Key observations
+
+- Searching requires visiting nodes until a match is found.
+- Inserting after a known node only requires updating references, but locating that node may take O(n).
+- Deleting the head takes O(1) because its successor is directly accessible.
+- Deleting the tail takes O(n) because the previous node must be located.
+- All three methods use O(1) additional space because they maintain only a fixed number of references.
+
+## 5. Test Cases
+
+I tested the new operations using Node.js's built-in `assert` module.
+
+Six edge-case scenarios were tested to verify that the list maintains its structure correctly.
+
+| Test | Scenario | Result |
+|---|---|---|
+| 1 | Delete from an empty list | Passed |
+| 2 | Delete the only node | Passed |
+| 3 | Delete the head | Passed |
+| 4 | Delete the tail | Passed |
+| 5 | Delete nonexistent data | Passed |
+| 6 | Insert after the tail | Passed |
+
+### Test Results
+
+All six required edge-case tests passed successfully.
+
+**Total: 6/6 tests passed (100%).**
+
+The tests verified:
+
+- Correct data ordering after operations.
+- Correct head and tail values.
+- Correct list size.
+- Correct return values for deletion.
+- Proper handling of empty lists.
+- Preservation of the original list when deleting a nonexistent element.
+- Correct tail updates after deletion and insertion.
+- The new tail's `next` reference remains `null`.
+
+## 6. Key Learnings
+
+During this challenge, I learned how to:
+
+1. Search a linked list using predicate functions.
+2. Insert nodes between existing nodes without breaking their connections.
+3. Use `previous` and `current` references to delete nodes.
+4. Handle edge cases involving the head, tail, and empty lists.
+5. Maintain accurate list size after modifications.
+6. Compare time complexity between searching, insertion, and deletion.
+7. Verify linked-list operations using automated assertions.
+
+## 7. Conclusion
+
+Mini-Challenge 3 allowed me to extend my singly linked list with operations for searching, inserting, and deleting data.
+
+The most important lesson was understanding how to update node references correctly so that the remaining elements stay connected.
+
+All six required edge-case tests passed, confirming the expected behavior of the implemented operations.
+
+The next challenge will focus on using this linked list to manage veterinary medical histories for multiple pets at Patitas.

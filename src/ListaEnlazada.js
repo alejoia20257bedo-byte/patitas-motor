@@ -48,6 +48,53 @@ class LinkedList {
     getSize() {
         return this.size;
     }
+    search(condition) {
+        let current = this.head;
+        while(current !== null){
+            if(condition(current.data)){
+                return current.data;
+            }
+            current = current.next;
+        }
+        return null;
+    }
+    insertAfter(condition, data) {
+        let current = this.head;
+        while(current !== null){
+            if(condition(current.data)){
+                const newNode = new Nodo(data);
+                newNode.next = current.next;
+                current.next = newNode;
+                if(current === this.tail){
+                    this.tail = newNode;
+                }
+                this.size++;
+                return true;
+            }
+            current = current.next;
+        }
+    }
+    delete(condition) {
+        let previous = null
+        let current = this.head
+        while(current !== null){
+            if(condition(current.data)){
+                if(current === this.head){
+                    this.head = current.next;
+                }else{
+                    previous.next = current.next;
+                }
+                if (current === this.tail) {
+                    this.tail = previous;
+                }
+                this.size--;
+                return current.data;
+            }
+            previous = current;
+            current = current.next;
+        }
+        return null;
+    }
 }
 
 module.exports = LinkedList;
