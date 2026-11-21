@@ -910,3 +910,160 @@ The most important lesson was understanding how to update node references correc
 All six required edge-case tests passed, confirming the expected behavior of the implemented operations.
 
 The next challenge will focus on using this linked list to manage veterinary medical histories for multiple pets at Patitas.
+
+# Mini-Challenge 4 — Clinical Registry and Data Structure Comparison
+
+## 1. Objective
+
+The goal of this challenge was to integrate multiple pets' medical histories into a clinical registry using linked lists.
+
+Each pet has an independent linked list containing their medical appointments. The system uses a JavaScript `Map` to associate each pet's name with their medical history.
+
+## 2. Implementation
+
+Three main classes work together:
+
+- **`Nodo`**: Represents a single medical appointment and stores a reference to the next node.
+- **`LinkedList`**: Manages the sequence of medical appointments using head and tail references.
+- **`ClinicalRegistry`**: Stores and manages a linked list for each pet using a `Map`.
+
+The `registerAppointment(pet, appointment)` method checks whether a pet already has a medical history. If not, it creates a new linked list. It then adds the appointment to the end of that list.
+
+This is an example of **class composition**, where one class uses instances of another class.
+
+## 3. Linked List vs. Array — Complexity Comparison
+
+Both linked lists and arrays can store sequences of data, but they have different performance characteristics.
+
+The following table compares five common operations.
+
+| Operation | Singly Linked List | JavaScript Array |
+|---|---|---|
+| Add at the end | O(1) | O(1) amortized |
+| Add at the beginning | O(1) | O(n) |
+| Access element at position k | O(n) | O(1) |
+| Search for an element | O(n) | O(n) |
+| Delete the first element | O(1) | O(n) |
+
+**Note:** The linked-list complexities assume the implementation maintains head, tail, and size references. Array complexities describe standard JavaScript array operations.
+
+### 3.1. Adding at the End
+
+**Linked List: O(1)**
+
+Since the linked list maintains a tail reference, a new node can be added directly without traversing the list.
+
+**Array: O(1) amortized**
+
+JavaScript arrays use `push()` to add elements at the end. This operation is usually constant time, although occasional resizing may require additional work.
+
+### 3.2. Adding at the Beginning
+
+**Linked List: O(1)**
+
+A new node can be inserted by making it point to the current head and updating the head reference.
+
+**Array: O(n)**
+
+JavaScript arrays use `unshift()` to insert an element at the beginning. Existing elements may need to be shifted to new positions.
+
+### 3.3. Accessing Element at Position k
+
+**Linked List: O(n)**
+
+A singly linked list does not support direct access by index. To reach position k, the program must follow references starting from the head.
+
+**Array: O(1)**
+
+Arrays allow direct access using an index, such as `appointments[2]`.
+
+### 3.4. Searching for an Element
+
+**Linked List: O(n)**
+
+The program traverses nodes until it finds a matching element or reaches the end.
+
+**Array: O(n)**
+
+Searching by a condition using methods such as `find()` may also require checking every element.
+
+For both structures, searching can take O(1) in the best case if the first element matches.
+
+### 3.5. Deleting the First Element
+
+**Linked List: O(1)**
+
+Deleting the head requires updating the head reference to point to the next node. If the list becomes empty, the tail is also updated to `null`.
+
+**Array: O(n)**
+
+JavaScript arrays use `shift()` to remove the first element. The remaining elements may need to be repositioned.
+
+## 4. When Should Each Structure Be Used?
+
+### Linked Lists
+
+Linked lists are useful when:
+
+- Elements are frequently inserted or removed at the beginning.
+- Insertion at the end must be efficient using a tail reference.
+- Direct access by index is not a priority.
+
+### Arrays
+
+Arrays are useful when:
+
+- Frequent access to elements by index is required.
+- Data needs to be processed using built-in array methods.
+- A compact, commonly used sequential collection is preferred.
+
+For the Patitas project, the linked list provides an opportunity to manage medical appointments through node references and practice operations such as insertion, searching, and deletion.
+
+## 5. Clinical Report Results
+
+The clinical report was executed using:
+
+`node src/report.js`
+
+The results were:
+
+| Pet | Appointments | Total Cost |
+|---|---:|---:|
+| Lola | 3 | $275.000 |
+| Toby | 3 | $265.000 |
+| Mía | 2 | $280.000 |
+| **Total** | **8** | **$820.000** |
+
+### Latest Vaccination Records
+
+- **Lola:** 02/02 — Annual vaccination
+- **Toby:** 05/04 — Annual vaccination
+- **Mía:** No record
+
+The report uses the linked list's `traverse()` method to display appointments and calculate expenses.
+
+The `search()` method is used to find vaccination records. For the current dataset, each vaccinated pet has only one vaccination entry, so the first match is also the latest.
+
+All three medical histories were displayed in chronological order, and their totals matched the expected results.
+
+## 6. What I Learned
+
+During Mini-Challenge 4, I practiced:
+
+1. Applying class composition to organize multiple data structures.
+2. Using JavaScript `Map` to associate pets with medical histories.
+3. Reusing linked-list methods inside a larger application.
+4. Generating reports using callbacks and accumulators.
+5. Searching medical histories using condition functions.
+6. Comparing time complexity between linked lists and arrays.
+7. Organizing a JavaScript project into reusable modules.
+
+## 7. Conclusion
+
+Mini-Challenge 4 completed the first version of the Patitas Clinical Engine.
+
+The application can now manage the medical histories of multiple pets, register appointments, display chronological histories, calculate total medical expenses, and search for vaccination records.
+
+The results confirm that all eight provided appointments were correctly registered and reported.
+
+This completes **Patitas Engine v0.1**, which provides the foundation for future features such as appointment queues and additional clinical management operations.
