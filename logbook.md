@@ -2395,3 +2395,205 @@ The expected eight-step sequence ends with the clinical history A → B → C an
 This challenge demonstrates how multiple data structures can work together to implement a familiar feature used in text editors and other applications.
 
 The next challenge will integrate reception management, clinical histories, and Undo/Redo functionality into a complete veterinary clinic simulation.
+
+# Day 2 — Mini-Challenge 8: Patitas Motor v0.2
+
+## 1. Objective
+
+The objective of this challenge is to integrate all previously developed data structures into a complete veterinary clinic simulation.
+
+Patitas Motor v0.2 combines patient reception, emergency priority, clinical-history registration, and Undo/Redo functionality.
+
+The integration uses:
+
+- `Cola.js` — FIFO queue
+- `Pila.js` — LIFO stack
+- `ListaEnlazada.js` — Singly linked list
+- `RegistroClinico.js` — Clinical registry
+- `Recepcion.js` — Priority-based reception
+- `Editor.js` — Reversible clinical-history operations
+- `simulacion.js` — Event-based simulation
+
+## 2. System Architecture
+
+The simulation coordinates two main components.
+
+**Reception**
+
+Manages patient arrivals using two FIFO queues: one for emergencies and one for general consultations.
+
+Whenever the examination room becomes available, emergency patients have priority over general patients.
+
+**Editor**
+
+Manages completed medical appointments using a clinical registry and two stacks.
+
+The undo stack stores reversible actions. The redo stack stores previously undone actions.
+
+**Clinical Registry**
+
+Uses a JavaScript `Map` to associate each pet with a linked list containing its medical history.
+
+Each component has a separate responsibility, reducing code duplication and making the system easier to maintain.
+
+## 3. Saturday Morning Simulation
+
+The simulation processes seven patients. Every consultation lasts 20 minutes, and the clinic has only one examination room.
+
+### Expected Attendance Report
+
+| Order | Pet | Type | Arrival | Start | Finish | Wait |
+|---|---|---|---|---|---|---|
+| 1 | Toby | General | 08:00 | 08:00 | 08:20 | 0 min |
+| 2 | Luna | Emergency | 08:10 | 08:20 | 08:40 | 10 min |
+| 3 | Kira | Emergency | 08:25 | 08:40 | 09:00 | 15 min |
+| 4 | Rocky | Emergency | 09:00 | 09:00 | 09:20 | 0 min |
+| 5 | Max | General | 08:05 | 09:20 | 09:40 | 75 min |
+| 6 | Simón | General | 08:20 | 09:40 | 10:00 | 80 min |
+| 7 | Nala | General | 08:40 | 10:00 | 10:20 | 80 min |
+
+### Expected Average Waiting Times
+
+| Category | Patients | Total Waiting | Average |
+|---|---:|---:|---:|
+| Emergency | 3 | 25 min | 8.33 min |
+| General | 4 | 235 min | 58.75 min |
+
+The simulation must match the manual calculations from Mini-Challenge 6.
+
+## 4. Clinical History Integration
+
+In previous challenges, completed consultations were stored only in a report array.
+
+In version v0.2, every completed consultation is also registered through `Editor.add()`.
+
+Each appointment stores:
+
+- A unique appointment ID
+- The pet's name
+- The consultation type
+- The reason for the consultation
+- Arrival time
+- Start time
+- Finish time
+- Waiting time
+
+Each pet should have exactly one completed appointment at the end of the morning.
+
+## 5. Simulated Registration Error
+
+The simulation deliberately introduces an error during Luna's consultation.
+
+### Step 1 — Incorrect Registration
+
+Luna's completed consultation is registered under Max.
+
+The incorrect addition is stored in the undo stack.
+
+### Step 2 — Undo
+
+The receptionist detects the mistake and calls `editor.undo()`.
+
+This removes Luna's appointment from Max's history.
+
+The reversed action moves to the redo stack.
+
+### Step 3 — Correct Registration
+
+The receptionist calls `editor.add()` again, this time using Luna's name.
+
+Luna's appointment is now stored in her correct history.
+
+Because this is a new action, the redo stack is cleared.
+
+### Expected Final State
+
+- Luna has her completed consultation.
+- Max does not contain Luna's consultation.
+- Max retains his own completed consultation after being attended.
+- The redo stack is empty.
+- The consultation schedule remains unchanged.
+
+This demonstrates that Undo/Redo can correct data-entry mistakes without changing the actual attendance order.
+
+## 6. Empty Waiting-Room Safety
+
+The `Reception.callNext()` method returns `null` when both queues are empty.
+
+The simulation checks this result before accessing patient information.
+
+If someone requests the next patient after the waiting room is empty, the system displays:
+
+`Waiting room is empty. No patient to attend.`
+
+The program must not crash or create a nonexistent consultation.
+
+## 7. Data Structures and Complexity Comparison
+
+| Structure | Principle | Use in Patitas | Main Operations | Complexity |
+|---|---|---|---|---|
+| `Nodo` | Linked reference | Stores data and a `next` reference | Create node, access data or next | O(1) |
+| `ListaEnlazada` | Sequential, linked | Stores each pet's clinical history | Insert at beginning/end | O(1) |
+| `ListaEnlazada` | Sequential, linked | Searches and modifies histories | Search, delete, indexOf, insertAt | O(n) worst case |
+| `Cola` | FIFO | Manages waiting patients | Enqueue, dequeue, peek | O(1) |
+| `Pila` | LIFO | Stores Undo/Redo actions | Push, pop, peek | O(1) |
+| `RegistroClinico` | Map of linked lists | Associates pets with histories | Get history, register appointment | O(1) average for Map lookup and tail insertion |
+| `Recepcion` | Priority + FIFO | Selects emergency patients before general patients | Register arrival, call next | O(1) |
+| `Editor` | Reversible actions | Adds, deletes, undoes, and redoes consultations | Add | O(1) on average |
+| `Editor` | Reversible actions | Restores or removes exact appointments | Delete, Undo, Redo | O(n) worst case |
+
+**Notes:** `n` represents the number of appointments in the relevant linked list. The stack and queue operations are O(1). Editor operations that search or restore appointments can require linked-list traversal. JavaScript `Map` operations are treated as O(1) on average.
+
+## 8. Integration Verification
+
+The following checks are required for v0.2:
+
+- [ ] The simulation runs without errors.
+- [ ] All seven patients are attended.
+- [ ] Emergency priority is respected.
+- [ ] No consultation starts before arrival.
+- [ ] Every completed consultation is registered.
+- [ ] Each pet has exactly one correct appointment.
+- [ ] Luna's incorrect registration under Max is undone.
+- [ ] Registering the corrected appointment clears the redo stack.
+- [ ] The final waiting-room safety test returns `null`.
+- [ ] The attendance report matches the manual schedule.
+- [ ] The emergency average is 8.33 minutes.
+- [ ] The general average is 58.75 minutes.
+
+### Test Command
+
+```bash
+node src/simulacion.js
+```
+
+**Verification status:** Pending local execution.
+
+## 9. Lessons Learned
+
+This final challenge demonstrates how different data structures can be combined into a complete system.
+
+The queue manages the order of waiting patients.
+
+The stack makes recent changes reversible.
+
+The linked list stores medical appointments in sequence.
+
+The clinical registry organizes patient histories.
+
+The reception class applies the emergency-priority policy.
+
+The editor coordinates modifications to medical records.
+
+The simulation brings these components together and verifies their combined behavior.
+
+A major lesson is that each structure solves a different problem. Choosing and combining them correctly is more useful than trying to make one structure handle every responsibility.
+
+## 10. Conclusion
+
+Patitas Motor v0.2 integrates patient reception, emergency scheduling, clinical-history management, and Undo/Redo functionality.
+
+The expected simulation attends seven patients, calculates individual and average waiting times, and maintains accurate clinical histories even after a simulated receptionist mistake.
+
+The next development milestone is Day 3, Mini-Challenge 9, which will introduce recursion to organize nested categories in the veterinary service catalog.
+

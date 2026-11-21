@@ -176,3 +176,105 @@ This allows the system to organize multiple independent medical histories.
 **v0.1 — Initial Clinical Record Engine**
 
 Developed as a JavaScript data structures learning project.
+
+
+# Patitas Motor — v0.2
+
+A JavaScript learning project that implements the core operations of a veterinary clinic using custom data structures.
+
+## Features
+
+- **Clinical histories:** Store medical appointments in linked lists.
+- **FIFO waiting queues:** Register and serve patients in arrival order.
+- **Emergency priority:** Attend waiting emergency patients before general consultations.
+- **Event-based simulation:** Calculate consultation times and waiting times.
+- **Undo/Redo editor:** Reverse and reapply clinical-history changes using stacks.
+- **Error correction:** Recover from an appointment registered under the wrong pet.
+- **Clinical reports:** Display consultation order, waiting times, and updated histories.
+- **Safety checks:** Handle empty queues and stacks without crashing.
+
+## Data Structures
+
+| Structure | Implementation | Purpose |
+|---|---|---|
+| Linked List | `src/ListaEnlazada.js` | Clinical histories |
+| Queue | `src/Cola.js` | Patient waiting rooms |
+| Stack | `src/Pila.js` | Undo and Redo |
+| Clinical Registry | `src/RegistroClinico.js` | Histories organized by pet |
+| Reception | `src/Recepcion.js` | Emergency-priority scheduling |
+| Editor | `src/Editor.js` | Reversible changes |
+
+## Requirements
+
+- Node.js installed
+- No external dependencies required for the core implementation
+
+## Running the Simulation
+
+From the project root:
+
+```bash
+node src/simulacion.js
+```
+
+The simulation reproduces a Saturday morning with seven patients and 20-minute consultations.
+
+The program:
+
+1. Registers patients as they arrive.
+2. Prioritizes emergency consultations.
+3. Calculates individual waiting times.
+4. Records completed consultations in clinical histories.
+5. Simulates and corrects a receptionist's mistake using Undo.
+6. Prints the attendance report and updated clinical histories.
+7. Verifies key integration requirements.
+
+### Expected Results
+
+**Attendance order:**
+
+Toby → Luna → Kira → Rocky → Max → Simón → Nala
+
+**Average waiting time:**
+
+- Emergency patients: 8.33 minutes
+- General patients: 58.75 minutes
+
+**Final clinical histories:** One correct completed appointment per pet.
+
+## Running Tests
+
+```bash
+node tests/cola.js
+node tests/benchmark.js
+node tests/pila.js
+node tests/editor.js
+node src/simulacion.js
+```
+
+These commands verify the queue implementation, queue performance comparison, stack behavior, Undo/Redo workflow, and integrated simulation.
+
+## Version History
+
+### v0.1
+
+- Linked-node implementation
+- Singly linked list
+- Clinical registry
+- Appointment search, insertion, and deletion
+
+### v0.2
+
+- FIFO queue
+- Emergency-priority reception
+- Event-based consultation simulation
+- Node-based LIFO stack
+- Undo/Redo clinical editor
+- Integration of completed consultations with clinical histories
+- Registration-error correction
+- Empty waiting-room safety
+- Updated documentation and reporting
+
+## Next Milestone
+
+**Day 3 — Mini-Challenge 9:** Use recursion to organize nested categories in the veterinary clinic's service catalog.
