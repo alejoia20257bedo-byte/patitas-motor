@@ -148,3 +148,219 @@ Through this project, I practiced:
 - Understanding how breaking a reference affects traversal.
 
 The most important concept is that **linked lists depend on references between nodes**. If a connection is broken, the traversal can no longer reach the nodes beyond that point.
+
+
+# Mini-Challenge 2 — Linked List Insertion
+
+## 1. Objective
+
+The goal of this challenge is to implement a singly linked list that allows inserting nodes at the beginning and at the end in constant time, **O(1)**.
+
+To achieve this, the list maintains three properties:
+
+- **`head`**: A reference to the first node.
+- **`tail`**: A reference to the last node.
+- **`size`**: The total number of nodes.
+
+Each node contains `data` and `next`.
+
+## 2. Inserting at the End
+
+### Case 1: Empty List
+
+**Before:**
+
+```text
+head → null
+tail → null
+size = 0
+```
+
+**After inserting A:**
+
+```text
+head ─┐
+      v
+      A → null
+      ^
+tail ─┘
+
+size = 1
+```
+
+**Reference changes:**
+- `head` points to A.
+- `tail` points to A.
+- A's `next` remains `null`.
+- `size` increases from 0 to 1.
+
+### Case 2: List with One Node
+
+**Before:**
+
+```text
+head → A → null
+        ↑
+       tail
+
+size = 1
+```
+
+**After inserting B:**
+
+```text
+head → A → B → null
+            ↑
+           tail
+
+size = 2
+```
+
+**Reference changes:**
+- A's `next` now points to B.
+- `tail` changes from A to B.
+- `head` remains A.
+- `size` increases from 1 to 2.
+
+### Case 3: List with Multiple Nodes
+
+**Before:**
+
+```text
+head → A → B → C → null
+                ↑
+               tail
+
+size = 3
+```
+
+**After inserting D:**
+
+```text
+head → A → B → C → D → null
+                    ↑
+                   tail
+
+size = 4
+```
+
+**Reference changes:**
+- C's `next` now points to D.
+- `tail` changes from C to D.
+- `head` remains A.
+- `size` increases from 3 to 4.
+
+## 3. Inserting at the Beginning
+
+### Case 4: Empty List
+
+**Before:**
+
+```text
+head → null
+tail → null
+size = 0
+```
+
+**After inserting A:**
+
+```text
+head ─┐
+      v
+      A → null
+      ^
+tail ─┘
+
+size = 1
+```
+
+**Reference changes:**
+- `head` points to A.
+- `tail` points to A.
+- A's `next` remains `null`.
+- `size` increases from 0 to 1.
+
+### Case 5: List with One Node
+
+**Before:**
+
+```text
+head → A → null
+        ↑
+       tail
+
+size = 1
+```
+
+**After inserting B at the beginning:**
+
+```text
+head → B → A → null
+            ↑
+           tail
+
+size = 2
+```
+
+**Reference changes:**
+- B's `next` points to A.
+- `head` changes from A to B.
+- `tail` remains A.
+- `size` increases from 1 to 2.
+
+### Case 6: List with Multiple Nodes
+
+**Before:**
+
+```text
+head → A → B → C → null
+                ↑
+               tail
+
+size = 3
+```
+
+**After inserting D at the beginning:**
+
+```text
+head → D → A → B → C → null
+                    ↑
+                   tail
+
+size = 4
+```
+
+**Reference changes:**
+- D's `next` points to A.
+- `head` changes from A to D.
+- `tail` remains C.
+- `size` increases from 3 to 4.
+
+## 4. Time Complexity Analysis
+
+Both insertion methods must run in **O(1)** time.
+
+| Method | Time complexity | Explanation |
+|---|---|---|
+| `agregarAlFinal(data)` | O(1) | Uses the tail reference to insert without traversing the list. |
+| `agregarAlInicio(data)` | O(1) | Uses the head reference to insert without traversing the list. |
+| `recorrer(callback)` | O(n) | Visits every node once. |
+| `aArreglo()` | O(n) | Visits all nodes and copies their data into an array. |
+| `estaVacia()` | O(1) | Checks whether the list is empty. |
+| `obtenerTamanio()` | O(1) | Returns the stored size without counting nodes. |
+
+Here, **n** represents the number of nodes in the linked list.
+
+## 5. Key Observations
+
+1. When the list is empty, the first inserted node becomes both the head and the tail.
+2. When inserting at the end, only the previous tail's `next` reference and the list's tail reference need to change.
+3. When inserting at the beginning, the new node points to the previous head, and the head reference is updated.
+4. Every insertion increases the size by one.
+5. Maintaining both head and tail references allows insertion at either end in constant time, regardless of the number of existing nodes.
+
+## 6. Conclusion
+
+A linked list can efficiently insert elements at either end by maintaining direct references to its first and last nodes.
+
+Unlike traversal, insertion at the beginning or end does not require visiting existing nodes. This makes both operations O(1), even when the list contains many medical appointments.
