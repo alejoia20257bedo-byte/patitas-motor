@@ -1494,3 +1494,506 @@ The benchmark showed that JavaScript arrays can be faster for insertion, while t
 The main lesson is that **the choice of data structure can significantly affect performance depending on the operations being performed**.
 
 This queue will serve as the foundation for the next challenge, where emergency patients will receive priority over regular appointments.
+
+# Day 2 — Mini-Challenge 6: Manual Priority Simulation
+
+## 1. Objective
+
+The goal of this challenge is to implement a priority-based waiting room for the Patitas veterinary clinic.
+
+The system will use two queues:
+
+- **Emergency queue:** Patients requiring urgent medical attention.
+- **General queue:** Patients attending regular consultations.
+
+Emergency patients have priority over general patients. However, the **FIFO (First In, First Out)** principle must be respected within each queue.
+
+The simulation will calculate the actual service order and waiting time of each patient.
+
+## 2. Simulation Rules
+
+The clinic follows these rules:
+
+1. There is only one examination room.
+2. Each consultation lasts exactly 20 minutes.
+3. Emergency patients are attended to before general patients who are waiting.
+4. Patients within the same category are served in arrival order.
+5. A consultation already in progress cannot be interrupted.
+6. No patient can receive medical attention before arriving.
+7. At each consultation start time, all patients who have already arrived must be considered.
+
+This is an example of **non-preemptive priority scheduling**.
+
+## 3. Patient Arrival Data
+
+The following patients arrived at the clinic on Saturday morning:
+
+| Arrival Time | Pet | Type | Reason |
+|---|---|---|---|
+| 8:00 | Toby | General | Vaccination check |
+| 8:05 | Max | General | Skin examination |
+| 8:10 | Luna | Emergency | Poisoning |
+| 8:20 | Simón | General | Nail trimming |
+| 8:25 | Kira | Emergency | Paw injury |
+| 8:40 | Nala | General | Deworming |
+| 9:00 | Rocky | Emergency | Difficulty breathing |
+
+## 4. Manual Simulation
+
+Before implementing the program, I calculated the expected service order manually.
+
+### Step-by-Step Timeline
+
+**8:00 — Toby begins his consultation**
+
+Toby is the first patient to arrive. Since the examination room is available, he begins immediately.
+
+His consultation finishes at 8:20.
+
+**8:20 — Luna begins her consultation**
+
+While Toby is being attended to, Max arrives at 8:05 and Luna arrives at 8:10.
+
+Simón also arrives at 8:20.
+
+Because Luna is an emergency patient, she is selected before Max and Simón.
+
+Luna finishes at 8:40.
+
+**8:40 — Kira begins her consultation**
+
+Kira arrived at 8:25 with an emergency.
+
+At 8:40, Nala also arrives for a general consultation.
+
+Kira has priority over the general patients.
+
+Her consultation finishes at 9:00.
+
+**9:00 — Rocky begins his consultation**
+
+Rocky arrives at exactly 9:00 with an emergency.
+
+Because he is already present when the examination room becomes available, he is selected before the general patients.
+
+Rocky finishes at 9:20.
+
+**9:20 — Max begins his consultation**
+
+There are no emergency patients waiting.
+
+Max is the first patient in the general queue, having arrived at 8:05.
+
+His consultation finishes at 9:40.
+
+**9:40 — Simón begins his consultation**
+
+Simón is next in the general queue.
+
+His consultation finishes at 10:00.
+
+**10:00 — Nala begins her consultation**
+
+Nala is the last patient waiting.
+
+Her consultation finishes at 10:20.
+
+## 5. Expected Service Order
+
+| Order | Pet | Type | Arrival | Start | Finish | Wait |
+|---|---|---|---|---|---|---|
+| 1 | Toby | General | 8:00 | 8:00 | 8:20 | 0 min |
+| 2 | Luna | Emergency | 8:10 | 8:20 | 8:40 | 10 min |
+| 3 | Kira | Emergency | 8:25 | 8:40 | 9:00 | 15 min |
+| 4 | Rocky | Emergency | 9:00 | 9:00 | 9:20 | 0 min |
+| 5 | Max | General | 8:05 | 9:20 | 9:40 | 75 min |
+| 6 | Simón | General | 8:20 | 9:40 | 10:00 | 80 min |
+| 7 | Nala | General | 8:40 | 10:00 | 10:20 | 80 min |
+
+### Final Service Order
+
+```text
+Toby
+  |
+  v
+Luna
+  |
+  v
+Kira
+  |
+  v
+Rocky
+  |
+  v
+Max
+  |
+  v
+Simón
+  |
+  v
+Nala
+  |
+  v
+End of simulation
+```
+
+## 6. Waiting Time Calculations
+
+Waiting time is calculated using:
+
+**Waiting Time = Consultation Start Time − Arrival Time**
+
+To simplify calculations, times can be converted into minutes after midnight.
+
+For example:
+
+- 8:05 = 485 minutes
+- 9:20 = 560 minutes
+
+Max's waiting time is:
+
+560 − 485 = **75 minutes**
+
+The same calculation is applied to every patient.
+
+## 7. Average Waiting Time
+
+### Emergency Patients
+
+| Pet | Waiting Time |
+|---|---:|
+| Luna | 10 min |
+| Kira | 15 min |
+| Rocky | 0 min |
+| **Total** | **25 min** |
+
+Average emergency waiting time:
+
+(10 + 15 + 0) / 3 = **8.33 minutes**
+
+### General Patients
+
+| Pet | Waiting Time |
+|---|---:|
+| Toby | 0 min |
+| Max | 75 min |
+| Simón | 80 min |
+| Nala | 80 min |
+| **Total** | **235 min** |
+
+Average general waiting time:
+
+(0 + 75 + 80 + 80) / 4 = **58.75 minutes**
+
+### Summary
+
+| Category | Patients | Total Waiting Time | Average |
+|---|---:|---:|---:|
+| Emergency | 3 | 25 min | 8.33 min |
+| General | 4 | 235 min | 58.75 min |
+
+## 8. Preliminary Analysis
+
+The simulation demonstrates how priority scheduling affects waiting times.
+
+Emergency patients generally experience shorter waiting times because they are selected before general patients whenever the examination room becomes available.
+
+However, priority does not interrupt an ongoing consultation.
+
+For example, Luna arrives at 8:10 but must wait until Toby finishes at 8:20.
+
+Similarly, Rocky arrives at exactly 9:00 and is selected before Max, even though Max has been waiting since 8:05.
+
+The general queue experiences longer waiting times because emergency patients are attended to first.
+
+## 9. Expected Program Behavior
+
+The JavaScript simulation must reproduce the manually calculated results.
+
+It must verify that:
+
+- No patient begins a consultation before arriving.
+- Emergency patients receive priority whenever the examination room becomes available.
+- FIFO order is preserved within both queues.
+- Every consultation lasts 20 minutes.
+- All seven patients are attended to.
+- Waiting times and averages match the manual calculations.
+
+The expected average waiting times are:
+
+- **Emergency patients: 8.33 minutes**
+- **General patients: 58.75 minutes**
+
+## 10. Implementation and Verification
+
+*To be completed after implementing and running `src/simulacion.js`.*
+
+### Actual Program Results
+
+- Actual service order:
+- Actual emergency average:
+- Actual general average:
+- Does the program match the manual calculation?
+
+### Debugging Record (If Needed)
+
+If the program produces different results, document:
+
+- **Symptom:** What result was incorrect?
+- **Hypothesis:** What might have caused the difference?
+- **Correction:** What change fixed the problem?
+
+If all results match, record that no discrepancies were found.
+
+## 11. Conclusion
+
+The manual simulation establishes the expected behavior of the priority-based waiting room.
+
+Using two FIFO queues allows the clinic to prioritize emergencies while preserving arrival order within each category.
+
+The next step is to implement `Reception` and the event-based simulation in JavaScript, then compare the program's results against these calculations.
+
+# Day 2 — Mini-Challenge 6: Implementation and Verification
+
+## 1. Implementation Overview
+
+In this challenge, I developed a priority-based patient reception system for the Patitas veterinary clinic.
+
+The objective was to simulate a Saturday morning with seven patients, where emergency consultations take priority over general consultations.
+
+The system uses two JavaScript classes:
+
+- **`Queue` (`src/Cola.js`):** The FIFO queue implemented in the previous challenge.
+- **`Reception` (`src/Recepcion.js`):** Manages two independent queues and determines which patient should be attended next.
+
+I also created `src/simulacion.js` to simulate patient arrivals, consultation scheduling, and waiting times.
+
+## 2. Reception Class
+
+The `Reception` class uses **composition** to manage two separate `Queue` instances:
+
+- `emergencies`: Stores emergency patients.
+- `general`: Stores patients attending general consultations.
+
+### `registerArrival(turn)`
+
+This method receives a patient object and adds it to the corresponding queue based on the `tipo` property.
+
+- `"Emergency"` → Emergency queue.
+- `"General"` → General queue.
+
+Both queues preserve FIFO order.
+
+**Time complexity: O(1)**, assuming a valid consultation type.
+
+### `callNext()`
+
+This method determines which patient should receive attention next.
+
+The selection follows three rules:
+
+1. If the emergency queue is not empty, remove and return its first patient.
+2. Otherwise, if the general queue is not empty, remove and return its first patient.
+3. If both queues are empty, return `null`.
+
+**Time complexity: O(1).**
+
+The implementation does not interrupt ongoing consultations. Emergency priority applies only when the examination room becomes available.
+
+## 3. Event-Based Simulation
+
+The simulation is implemented in `src/simulacion.js`.
+
+The program stores patient arrivals in chronological order and represents time as the number of minutes after midnight.
+
+For example:
+
+- 08:00 = 480 minutes
+- 08:10 = 490 minutes
+- 09:00 = 540 minutes
+
+Each consultation lasts exactly **20 minutes**.
+
+### Main Simulation Variables
+
+| Variable | Purpose |
+|---|---|
+| `currentTime` | Tracks when the examination room becomes available |
+| `arrivalIndex` | Identifies the next patient who has not yet been registered |
+| `results` | Stores consultation results |
+| `CONSULTATION_DURATION` | Defines the duration of each consultation |
+| `emergencyWaitingTotal` | Accumulates emergency waiting times |
+| `generalWaitingTotal` | Accumulates general waiting times |
+| `emergencyCount` | Counts attended emergency patients |
+| `generalCount` | Counts attended general patients |
+
+### Simulation Algorithm
+
+The simulation follows these steps:
+
+1. Start the simulation clock at the first patient's arrival.
+2. Register all patients whose arrival time is less than or equal to the current time.
+3. If both queues are empty, advance the clock to the next arrival.
+4. Otherwise, call `reception.callNext()` to select the next patient.
+5. Calculate the consultation start time, finish time, and waiting time.
+6. Store the result and update the appropriate accumulators.
+7. Advance the clock by 20 minutes.
+8. Repeat until all patients have been attended.
+
+### Important Edge Case: Rocky at 09:00
+
+Kira finishes her consultation at exactly 09:00, which is also Rocky's arrival time.
+
+The simulation must register Rocky before selecting the next patient.
+
+Because Rocky is an emergency patient, he must be selected before the general patients already waiting.
+
+This illustrates why the order of operations in the simulation matters.
+
+## 4. Expected Simulation Results
+
+The following results were calculated manually before implementing the program.
+
+| Order | Pet | Type | Arrival | Start | Finish | Wait |
+|---|---|---|---|---|---|---|
+| 1 | Toby | General | 08:00 | 08:00 | 08:20 | 0 min |
+| 2 | Luna | Emergency | 08:10 | 08:20 | 08:40 | 10 min |
+| 3 | Kira | Emergency | 08:25 | 08:40 | 09:00 | 15 min |
+| 4 | Rocky | Emergency | 09:00 | 09:00 | 09:20 | 0 min |
+| 5 | Max | General | 08:05 | 09:20 | 09:40 | 75 min |
+| 6 | Simón | General | 08:20 | 09:40 | 10:00 | 80 min |
+| 7 | Nala | General | 08:40 | 10:00 | 10:20 | 80 min |
+
+### Expected Service Order
+
+```text
+Toby → Luna → Kira → Rocky → Max → Simón → Nala
+```
+
+All seven consultations should finish by **10:20 AM**.
+
+## 5. Waiting Time Calculations
+
+Waiting time is calculated using:
+
+**Waiting Time = Consultation Start Time − Arrival Time**
+
+### Emergency Patients
+
+| Pet | Waiting Time |
+|---|---:|
+| Luna | 10 min |
+| Kira | 15 min |
+| Rocky | 0 min |
+| **Total** | **25 min** |
+
+Average emergency waiting time:
+
+(10 + 15 + 0) / 3 = **8.33 minutes**
+
+### General Patients
+
+| Pet | Waiting Time |
+|---|---:|
+| Toby | 0 min |
+| Max | 75 min |
+| Simón | 80 min |
+| Nala | 80 min |
+| **Total** | **235 min** |
+
+Average general waiting time:
+
+(0 + 75 + 80 + 80) / 4 = **58.75 minutes**
+
+### Expected Averages
+
+| Category | Patients | Average Waiting Time |
+|---|---:|---:|
+| Emergency | 3 | 8.33 min |
+| General | 4 | 58.75 min |
+
+## 6. Manual Calculation vs. Program Verification
+
+The final verification must compare the console output from `src/simulacion.js` with the manual calculations.
+
+The following conditions should be checked:
+
+- [ ] All seven patients appear in the report.
+- [ ] The service order matches the manual calculation.
+- [ ] No patient starts a consultation before arriving.
+- [ ] Emergency patients receive priority over waiting general patients.
+- [ ] FIFO is preserved within each category.
+- [ ] Each consultation lasts 20 minutes.
+- [ ] Emergency average equals 8.33 minutes (rounded).
+- [ ] General average equals 58.75 minutes.
+- [ ] The final consultation ends at 10:20 AM.
+
+### Actual Program Results
+
+**Execution command:**
+
+```bash
+node src/simulacion.js
+```
+
+**Verification status:** Pending execution and comparison.
+
+**Observed service order:** To be completed.
+
+**Observed emergency average:** To be completed.
+
+**Observed general average:** To be completed.
+
+### Debugging Record
+
+If the program does not match the expected results, record the discrepancy using:
+
+**Symptom:** Describe the incorrect output.
+
+**Hypothesis:** Explain the possible cause.
+
+**Correction:** Describe the change made to fix the problem.
+
+If the results match, record that no discrepancies were detected during verification.
+
+## 7. Time Complexity Analysis
+
+| Operation | Complexity |
+|---|---|
+| Register patient arrival | O(1) |
+| Select next patient | O(1) |
+| Enqueue emergency | O(1) |
+| Enqueue general patient | O(1) |
+| Dequeue patient | O(1) |
+| Calculate waiting time | O(1) |
+
+For **n patients**, the complete simulation has **O(n) time complexity**, assuming patient arrivals are already sorted chronologically.
+
+Each patient is registered once and attended once.
+
+The space complexity is **O(n)** because the queues and results array store patient information.
+
+## 8. What I Learned
+
+During this challenge, I learned how to:
+
+1. Use composition to build a class containing multiple queue objects.
+2. Implement priority scheduling with two FIFO queues.
+3. Apply non-preemptive scheduling rules.
+4. Convert clock times into minutes for arithmetic operations.
+5. Simulate events in chronological order.
+6. Track the availability of a shared resource.
+7. Calculate individual waiting times using subtraction.
+8. Use accumulators to calculate separate averages.
+9. Compare an algorithm's output against manually calculated expectations.
+10. Analyze the time and space complexity of a simulation.
+
+## 9. Conclusion
+
+The priority-based reception system demonstrates how multiple FIFO queues can be combined to implement different levels of service priority.
+
+The design separates queue operations, reception decisions, and time simulation into independent responsibilities.
+
+The manual calculations show that emergency patients have an expected average waiting time of **8.33 minutes**, compared with **58.75 minutes** for general patients.
+
+The final verification step is to execute the JavaScript simulation and confirm that its actual output matches these expected results.
