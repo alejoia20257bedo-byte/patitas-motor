@@ -1067,3 +1067,430 @@ The application can now manage the medical histories of multiple pets, register 
 The results confirm that all eight provided appointments were correctly registered and reported.
 
 This completes **Patitas Engine v0.1**, which provides the foundation for future features such as appointment queues and additional clinical management operations.
+
+# Day 2 — Mini-Challenge 5: Queue Diagrams
+
+## 1. Objective
+
+The goal of this challenge is to implement a queue using nodes in JavaScript.
+
+A queue follows the **FIFO (First In, First Out)** principle, meaning that the first element added is also the first element removed.
+
+In the Patitas veterinary clinic, patients must be attended to in the same order they arrive.
+
+The queue will reuse the existing `Nodo` class and maintain three properties:
+
+- **`front`**: References the first patient waiting.
+- **`rear`**: References the last patient waiting.
+- **`size`**: Stores the number of patients in the queue.
+
+The main objective is to implement enqueue and dequeue operations in **O(1) time complexity** without traversing the queue.
+
+## 2. Initial State — Empty Queue
+
+Before registering any patients, the queue is empty.
+
+```text
+front → null
+rear  → null
+
+size = 0
+```
+
+Both `front` and `rear` are `null` because there are no nodes in the queue.
+
+## 3. Enqueue Lola
+
+Lola is the first patient to arrive.
+
+### Queue Diagram
+
+```text
+front ─┐
+       v
+     [Lola] → null
+       ^
+rear ──┘
+
+size = 1
+```
+
+### Reference Changes
+
+1. A new node containing Lola's information is created.
+2. `front` references Lola.
+3. `rear` also references Lola.
+4. Lola's `next` remains `null`.
+5. `size` increases from 0 to 1.
+
+**Explanation:** When the first patient arrives, that patient is simultaneously at the front and rear of the queue.
+
+## 4. Enqueue Toby
+
+Toby arrives after Lola.
+
+### Queue Diagram
+
+```text
+front
+  |
+  v
+[Lola] → [Toby] → null
+           ^
+           |
+          rear
+
+size = 2
+```
+
+### Reference Changes
+
+1. A new node containing Toby's information is created.
+2. Lola's `next` reference is updated to point to Toby.
+3. `rear` changes from Lola to Toby.
+4. `front` remains Lola.
+5. `size` increases from 1 to 2.
+
+**Explanation:** New patients are always added at the rear of the queue. Lola remains at the front because she arrived first.
+
+## 5. Enqueue Mía
+
+Mía arrives after Toby.
+
+### Queue Diagram
+
+```text
+front
+  |
+  v
+[Lola] → [Toby] → [Mía] → null
+                    ^
+                    |
+                   rear
+
+size = 3
+```
+
+### Reference Changes
+
+1. A new node containing Mía's information is created.
+2. Toby's `next` reference is updated to point to Mía.
+3. `rear` changes from Toby to Mía.
+4. `front` remains Lola.
+5. `size` increases from 2 to 3.
+
+**Explanation:** The queue preserves arrival order. Lola will be served first, followed by Toby and then Mía.
+
+## 6. Dequeue Once — Attend to Lola
+
+The veterinarian is ready to attend to the next patient.
+
+Since Lola arrived first, she must be removed from the front of the queue.
+
+### Before Dequeue
+
+```text
+front
+  |
+  v
+[Lola] → [Toby] → [Mía] → null
+                    ^
+                    |
+                   rear
+
+size = 3
+```
+
+### After Dequeue
+
+```text
+front
+  |
+  v
+[Toby] → [Mía] → null
+           ^
+           |
+          rear
+
+size = 2
+
+Removed patient: Lola
+```
+
+### Reference Changes
+
+1. The data stored in the front node (Lola) is retrieved.
+2. `front` changes from Lola to Toby.
+3. `rear` remains Mía.
+4. `size` decreases from 3 to 2.
+5. Lola is no longer part of the queue.
+
+### Why Doesn't `rear` Change?
+
+The `rear` reference always points to the last patient waiting in the queue.
+
+When Lola is removed, only the first node changes. Mía is still the last patient, so `rear` must continue pointing to her.
+
+The rear reference only needs to change when:
+
+- A new patient is enqueued.
+- The last remaining patient is dequeued, making the queue empty.
+
+## 7. Special Case — Dequeuing the Last Patient
+
+A queue must correctly handle the situation where only one patient remains.
+
+### Before Dequeue
+
+```text
+front ─┐
+       v
+      [Mía] → null
+       ^
+rear ──┘
+
+size = 1
+```
+
+### After Dequeue
+
+```text
+front → null
+rear  → null
+
+size = 0
+```
+
+### Reference Changes
+
+1. The final patient's data is retrieved.
+2. `front` becomes `null`.
+3. `rear` also becomes `null`.
+4. `size` decreases to 0.
+
+**Explanation:** When the queue becomes empty, both references must be reset to prevent the rear from pointing to a patient who is no longer waiting.
+
+## 8. Special Case — Dequeuing an Empty Queue
+
+If the receptionist attempts to call the next patient when nobody is waiting, the operation must return `null` without producing an error.
+
+### Queue State
+
+```text
+front → null
+rear  → null
+
+size = 0
+
+dequeue() → null
+```
+
+The queue must remain empty and valid after the operation.
+
+## 9. Preliminary Time Complexity Analysis
+
+| Operation | Expected Complexity | Explanation |
+|---|---|---|
+| `enqueue(data)` | O(1) | Uses the rear reference to add a new node directly |
+| `dequeue()` | O(1) | Removes the front node without traversal |
+| `peek()` | O(1) | Reads the front node's data without removing it |
+| `isEmpty()` | O(1) | Checks whether the queue contains any nodes |
+| `getSize()` | O(1) | Returns the stored number of nodes |
+
+All five methods are expected to run in constant time because they only access or update a fixed number of references.
+
+These complexities will be verified through code review after implementation.
+
+## 10. Key Observations
+
+1. A queue follows FIFO: the first patient to arrive is the first to be attended to.
+2. New patients are always added at the rear.
+3. Patients are always removed from the front.
+4. When the queue contains one node, both `front` and `rear` reference that node.
+5. When the final patient is removed, both references must become `null`.
+6. Maintaining direct front and rear references makes enqueue and dequeue operations O(1).
+7. The existing `Nodo` class can be reused to build the queue.
+
+## 11. Conclusion
+
+A node-based queue provides an efficient way to manage patients in arrival order.
+
+By maintaining references to the first and last nodes, the clinic can register arriving patients and call the next patient without traversing the entire waiting line.
+
+These diagrams establish the expected behavior before implementing the queue in JavaScript.
+
+The next step is to create `src/Cola.js` and implement the FIFO operations.
+
+# Day 2 — Mini-Challenge 5: Queue Implementation and Benchmark Results
+
+## 1. Implementation Overview
+
+In this challenge, I implemented a node-based queue using JavaScript.
+
+The queue follows the **FIFO (First In, First Out)** principle, meaning that patients are attended to in the same order they arrive.
+
+I reused the existing `Nodo` class from Day 1 and created a new `Queue` class in `src/Cola.js`.
+
+The queue maintains three properties:
+
+- **`front`**: References the first node in the queue.
+- **`rear`**: References the last node in the queue.
+- **`size`**: Stores the number of patients waiting.
+
+## 2. Implemented Methods
+
+### `enqueue(data)`
+
+Adds a new patient to the rear of the queue.
+
+If the queue is empty, both `front` and `rear` point to the new node. Otherwise, the current rear node is connected to the new node, and `rear` is updated.
+
+**Time complexity: O(1)**
+
+### `dequeue()`
+
+Removes and returns the patient at the front.
+
+If the queue is empty, the method returns `null`.
+
+After removing the last patient, both `front` and `rear` become `null`.
+
+**Time complexity: O(1)**
+
+### `peek()`
+
+Returns the first patient's information without removing the patient from the queue.
+
+Returns `null` if the queue is empty.
+
+**Time complexity: O(1)**
+
+### `isEmpty()`
+
+Checks whether the queue contains any patients by comparing `size` with zero.
+
+**Time complexity: O(1)**
+
+### `getSize()`
+
+Returns the current number of patients waiting without traversing the queue.
+
+**Time complexity: O(1)**
+
+## 3. Functional Testing
+
+I created five patient turns to test the queue's FIFO behavior.
+
+The expected service order was:
+
+```text
+Front
+  |
+  v
+Lola → Toby → Mía → Max → Luna → null
+                              ^
+                              |
+                             Rear
+```
+
+The tests verify:
+
+- The queue starts empty.
+- Five patients can be enqueued.
+- `peek()` returns the first patient without removing them.
+- Patients are dequeued in arrival order.
+- Both references become `null` after removing the final patient.
+- Dequeuing an empty queue returns `null`.
+
+These checks are implemented using Node.js's built-in `assert` module.
+
+## 4. Performance Benchmark
+
+To compare the performance of a node-based queue with a JavaScript array, I used `console.time()` and `console.timeEnd()`.
+
+Both implementations processed 100,000 insertions and 100,000 removals.
+
+The node-based queue used `enqueue()` and `dequeue()`, while the array used `push()` and `shift()`.
+
+### Benchmark Results
+
+| Operation | Number of Operations | Execution Time |
+|---|---:|---:|
+| Queue enqueue | 100,000 | 9.421 ms |
+| Queue dequeue | 100,000 | 1.334 ms |
+| Array push | 100,000 | 1.718 ms |
+| Array shift | 100,000 | 655.229 ms |
+
+### Analysis
+
+**Insertion performance**
+
+The array's `push()` operation was faster than the linked queue's `enqueue()` in this benchmark.
+
+One possible explanation is that JavaScript arrays are highly optimized, while the node-based queue creates a new node object for every insertion.
+
+**Removal performance**
+
+The node-based queue performed significantly better when removing elements.
+
+- Queue dequeue: 1.334 ms
+- Array shift: 655.229 ms
+
+In this run, `Array.shift()` took approximately **491 times as long** as `Queue.dequeue()`.
+
+The linked queue only needs to update its front reference when removing an element.
+
+By comparison, removing an element from the beginning of a conventional array can require shifting or reindexing the remaining elements.
+
+These timings represent one execution on my development environment and may vary between runs and JavaScript engines.
+
+## 5. Time Complexity Comparison
+
+| Operation | Node-Based Queue | JavaScript Array |
+|---|---|---|
+| Enqueue / push | O(1) | O(1) amortized |
+| Dequeue / shift | O(1) | O(n) |
+| Peek / access first | O(1) | O(1) |
+| Check empty | O(1) | O(1) |
+| Get size | O(1) | O(1) |
+
+Here, **n** represents the number of elements in the queue.
+
+### Why Is Node-Based Dequeue O(1)?
+
+The queue maintains a direct reference to its first node.
+
+Removing an element only requires advancing `front` to the following node and updating `size`.
+
+No traversal is necessary.
+
+### Why Is Array Shift O(n)?
+
+In the standard array complexity model, removing the first element may require repositioning the remaining elements.
+
+As the array grows, the amount of work can increase with its size.
+
+Therefore, `shift()` has O(n) worst-case complexity, while the linked queue's `dequeue()` remains O(1).
+
+## 6. What I Learned
+
+During this challenge, I learned how to:
+
+1. Implement a FIFO queue using linked nodes.
+2. Reuse the existing `Nodo` class.
+3. Maintain front and rear references.
+4. Handle empty-queue edge cases.
+5. Implement constant-time enqueue and dequeue operations.
+6. Use Node.js assertions to verify correctness.
+7. Measure execution times using `console.time()`.
+8. Compare theoretical algorithmic complexity with actual performance.
+
+## 7. Conclusion
+
+The queue successfully demonstrates how linked nodes can be used to implement FIFO behavior.
+
+The benchmark showed that JavaScript arrays can be faster for insertion, while the node-based queue performed much better for repeated removal from the front in this test.
+
+The main lesson is that **the choice of data structure can significantly affect performance depending on the operations being performed**.
+
+This queue will serve as the foundation for the next challenge, where emergency patients will receive priority over regular appointments.
