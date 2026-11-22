@@ -1,5 +1,5 @@
-const Stack = require("./Pila");
-const ClinicalRegistry = require("./RegistroClinico");
+const Stack = require("../estructuras/Stack");
+const ClinicalRegistry = require("./ClinicalRegistry");
 
 class Editor {
     constructor() {

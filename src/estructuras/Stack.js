@@ -1,4 +1,4 @@
-const Nodo = require("./Nodo");
+const Node = require("./Node");
 
 class Stack {
     constructor() {
@@ -7,19 +7,19 @@ class Stack {
         this.size = 0;
     }
     push(data) {
-        const nodo = new Nodo(data);
-        nodo.next = this.top;
-        this.top = nodo;
+        const node = new Node(data);
+        node.next = this.top;
+        this.top = node;
         this.size++;
     }
     pop() {
         if (!this.top) {
             return null;
         }
-        const nodo = this.top;
-        this.top = nodo.next;
+        const node = this.top;
+        this.top = node.next;
         this.size--;
-        return nodo.data;
+        return node.data;
     }
     // This method returns the data stored in the top node without removing it.
     peek() {

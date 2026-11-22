@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const LinkedList = require("../src/ListaEnlazada");
+const LinkedList = require("../src/estructuras/LinkedList");
 const clinic = require("../src/report");
 
 function captureOutput(print) {
@@ -14,7 +14,7 @@ function captureOutput(print) {
     return output;
 }
 
-const vaccination = appointment => appointment.motivo === "Annual vaccination";
+const vaccination = appointment => appointment.reason === "Annual vaccination";
 const absent = () => false;
 
 for (const [pet, count, cost, vaccinationDate, reverseDates] of [
@@ -32,13 +32,13 @@ for (const [pet, count, cost, vaccinationDate, reverseDates] of [
 
     const match = history.searchRecursive(vaccination);
     assert.equal(match, history.search(vaccination));
-    assert.equal(match?.fecha ?? null, vaccinationDate);
+    assert.equal(match?.date ?? null, vaccinationDate);
     assert.equal(history.searchRecursive(absent), history.search(absent));
     assert.equal(history.searchRecursive(() => true), original[0]);
 
     const reverseOutput = captureOutput(() => history.printInReverseRecursive());
     assert.deepEqual(reverseOutput, captureOutput(() => history.printInReverse()));
-    assert.deepEqual(reverseOutput.map(appointment => appointment.fecha), reverseDates);
+    assert.deepEqual(reverseOutput.map(appointment => appointment.date), reverseDates);
     assert.deepEqual(history.toArray(), original);
     console.log(`${pet}: recursive and iterative results match`);
 }
@@ -52,7 +52,7 @@ assert.deepEqual(captureOutput(() => empty.printInReverseRecursive()), []);
 const largeHistory = new LinkedList();
 const largeCount = 100_000;
 for (let id = 1; id <= largeCount; id++) {
-    largeHistory.addAtTheEnd({ id, costo: 1 });
+    largeHistory.addAtTheEnd({ id, cost: 1 });
 }
 
 assert.equal(largeHistory.getSize(), largeCount);

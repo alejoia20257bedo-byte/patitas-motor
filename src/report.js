@@ -1,5 +1,5 @@
 
-const ClinicalRegistry = require("../src/RegistroClinico");
+const ClinicalRegistry = require("./dominio/ClinicalRegistry");
 
 // Create the clinical registry
 const clinic = new ClinicalRegistry();
@@ -9,24 +9,24 @@ const clinic = new ClinicalRegistry();
 // ----------------------------------
 
 clinic.registerAppointment("Lola", {
-    fecha: "02/02",
-    motivo: "Annual vaccination",
-    veterinario: "Dra. Ríos",
-    costo: 85000
+    date: "02/02",
+    reason: "Annual vaccination",
+    veterinarian: "Dra. Ríos",
+    cost: 85000
 });
 
 clinic.registerAppointment("Lola", {
-    fecha: "15/03",
-    motivo: "Weight check",
-    veterinario: "Dr. Gómez",
-    costo: 40000
+    date: "15/03",
+    reason: "Weight check",
+    veterinarian: "Dr. Gómez",
+    cost: 40000
 });
 
 clinic.registerAppointment("Lola", {
-    fecha: "20/05",
-    motivo: "Dental cleaning",
-    veterinario: "Dra. Ríos",
-    costo: 150000
+    date: "20/05",
+    reason: "Dental cleaning",
+    veterinarian: "Dra. Ríos",
+    cost: 150000
 });
 
 // ----------------------------------
@@ -34,24 +34,24 @@ clinic.registerAppointment("Lola", {
 // ----------------------------------
 
 clinic.registerAppointment("Toby", {
-    fecha: "10/01",
-    motivo: "Limping consultation",
-    veterinario: "Dr. Gómez",
-    costo: 60000
+    date: "10/01",
+    reason: "Limping consultation",
+    veterinarian: "Dr. Gómez",
+    cost: 60000
 });
 
 clinic.registerAppointment("Toby", {
-    fecha: "12/01",
-    motivo: "Leg X-ray",
-    veterinario: "Dr. Gómez",
-    costo: 120000
+    date: "12/01",
+    reason: "Leg X-ray",
+    veterinarian: "Dr. Gómez",
+    cost: 120000
 });
 
 clinic.registerAppointment("Toby", {
-    fecha: "05/04",
-    motivo: "Annual vaccination",
-    veterinario: "Dra. Ríos",
-    costo: 85000
+    date: "05/04",
+    reason: "Annual vaccination",
+    veterinarian: "Dra. Ríos",
+    cost: 85000
 });
 
 // ----------------------------------
@@ -59,17 +59,17 @@ clinic.registerAppointment("Toby", {
 // ----------------------------------
 
 clinic.registerAppointment("Mía", {
-    fecha: "18/02",
-    motivo: "Spaying",
-    veterinario: "Dra. Ríos",
-    costo: 280000
+    date: "18/02",
+    reason: "Spaying",
+    veterinarian: "Dra. Ríos",
+    cost: 280000
 });
 
 clinic.registerAppointment("Mía", {
-    fecha: "25/02",
-    motivo: "Post-surgical checkup",
-    veterinario: "Dra. Ríos",
-    costo: 0
+    date: "25/02",
+    reason: "Post-surgical checkup",
+    veterinarian: "Dra. Ríos",
+    cost: 0
 });
 
 // ----------------------------------
@@ -84,9 +84,9 @@ if (require.main === module) {
 
         history.traverse((appointment) => {
             console.log(
-                `${appointment.fecha} | ${appointment.motivo} | ` +
-                `${appointment.veterinario} | ` +
-                `$${appointment.costo.toLocaleString("es-CO")}`
+                `${appointment.date} | ${appointment.reason} | ` +
+                `${appointment.veterinarian} | ` +
+                `$${appointment.cost.toLocaleString("en-US")}`
             );
         });
 
@@ -94,16 +94,16 @@ if (require.main === module) {
 
         // Find vaccination using the search method
         const vaccination = history.search(
-            (appointment) => appointment.motivo === "Annual vaccination"
+            (appointment) => appointment.reason === "Annual vaccination"
         );
 
         console.log(`Appointments: ${history.getSize()}`);
-        console.log(`Total cost: $${totalCost.toLocaleString("es-CO")}`);
+        console.log(`Total cost: $${totalCost.toLocaleString("en-US")}`);
 
         console.log(
-            `Latest vaccination: ${
+            `First recorded vaccination: ${
                 vaccination
-                    ? `${vaccination.fecha} — ${vaccination.motivo}`
+                    ? `${vaccination.date} — ${vaccination.reason}`
                     : "No record"
             }`
         );

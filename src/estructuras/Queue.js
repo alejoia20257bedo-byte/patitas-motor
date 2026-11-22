@@ -1,4 +1,4 @@
-const Nodo = require("./Nodo")
+const Node = require("./Node")
 
 class Queue {
     constructor() {
@@ -8,7 +8,7 @@ class Queue {
     }
     // Add a patient to the end
     enqueue(data) {
-        const newNode = new Nodo(data);
+        const newNode = new Node(data);
         if (this.isEmpty()) {
             this.front = newNode;
             this.rear = newNode;

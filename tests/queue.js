@@ -1,6 +1,6 @@
 
 const assert = require("node:assert/strict");
-const Queue = require("../src/cola");
+const Queue = require("../src/estructuras/Queue");
 
 // ----------------------------------
 // CREATE FIVE PATIENT TURNS
@@ -8,34 +8,34 @@ const Queue = require("../src/cola");
 
 const patients = [
     {
-        mascota: "Lola",
+        pet: "Lola",
         tutor: "Carlos",
-        horaLlegada: "08:00",
-        motivo: "Vaccination"
+        arrivalTime: "08:00",
+        reason: "Vaccination"
     },
     {
-        mascota: "Toby",
+        pet: "Toby",
         tutor: "Ana",
-        horaLlegada: "08:10",
-        motivo: "Limping consultation"
+        arrivalTime: "08:10",
+        reason: "Limping consultation"
     },
     {
-        mascota: "Mía",
+        pet: "Mía",
         tutor: "Sofia",
-        horaLlegada: "08:20",
-        motivo: "Post-surgical checkup"
+        arrivalTime: "08:20",
+        reason: "Post-surgical checkup"
     },
     {
-        mascota: "Max",
+        pet: "Max",
         tutor: "Daniel",
-        horaLlegada: "08:30",
-        motivo: "General checkup"
+        arrivalTime: "08:30",
+        reason: "General checkup"
     },
     {
-        mascota: "Luna",
+        pet: "Luna",
         tutor: "Valentina",
-        horaLlegada: "08:40",
-        motivo: "Dental cleaning"
+        arrivalTime: "08:40",
+        reason: "Dental cleaning"
     }
 ];
 
@@ -62,8 +62,8 @@ for (const patient of patients) {
 
 assert.equal(queue.getSize(), 5);
 assert.equal(queue.isEmpty(), false);
-assert.equal(queue.front.data.mascota, "Lola");
-assert.equal(queue.rear.data.mascota, "Luna");
+assert.equal(queue.front.data.pet, "Lola");
+assert.equal(queue.rear.data.pet, "Luna");
 
 console.log("✅ Test 2 passed: Five patients enqueued");
 
@@ -75,7 +75,7 @@ const nextPatient = queue.peek();
 
 assert.deepEqual(nextPatient, patients[0]);
 assert.equal(queue.getSize(), 5);
-assert.equal(queue.front.data.mascota, "Lola");
+assert.equal(queue.front.data.pet, "Lola");
 
 console.log("✅ Test 3 passed: Peek preserves the queue");
 
@@ -92,7 +92,7 @@ for (let i = 0; i < patients.length; i++) {
     assert.deepEqual(served, patients[i]);
     assert.equal(queue.getSize(), patients.length - i - 1);
 
-    console.log(`Attending: ${served.mascota}`);
+    console.log(`Attending: ${served.pet}`);
 }
 
 assert.deepEqual(servedPatients, patients);

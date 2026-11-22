@@ -1,29 +1,29 @@
-const Nodo = require("../src/Nodo");
+const Node = require("../src/estructuras/Node");
 
 const appointment1 = {
-    fecha: "02/02",
+    date: "02/02",
     otivo: "Vaccination",
-    veterinario: "Dra. Ríos",
-    costo: 85000
+    veterinarian: "Dra. Ríos",
+    cost: 85000
 };
 
 const appointment2 = {
-    fecha: "15/03",
-    motivo: "Weight check",
-    veterinario: "Dr. Gómez",
-    costo: 40000
+    date: "15/03",
+    reason: "Weight check",
+    veterinarian: "Dr. Gómez",
+    cost: 40000
 };
 
 const appointment3 = {
-    fecha: "20/05",
-    motivo: "Dental cleaning",
-    veterinario: "Dra. Ríos",
-    costo: 150000
+    date: "20/05",
+    reason: "Dental cleaning",
+    veterinarian: "Dra. Ríos",
+    cost: 150000
 };
 
-const node1 = new Nodo(appointment1);
-const node2 = new Nodo(appointment2);
-const node3 = new Nodo(appointment3);
+const node1 = new Node(appointment1);
+const node2 = new Node(appointment2);
+const node3 = new Node(appointment3);
 
 const head = node1
 node1.next = node2;
@@ -41,7 +41,7 @@ while (current !== null) {
 let totalCost = 0;
 current = head
 while (current !== null) {
-    totalCost += current.data.costo;
+    totalCost += current.data.cost;
     current = current.next;
 }
 console.log(totalCost);

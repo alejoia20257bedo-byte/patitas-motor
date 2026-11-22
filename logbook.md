@@ -3055,3 +3055,28 @@ Here `n` is the number of appointments and `k` is the number of nodes examined b
 | Total cost | O(n) | O(1) | O(n) | O(n) | The report uses `getTotalCost()`, which traverses the nodes with a single accumulator. |
 | Search | O(k), O(n) worst case | O(1) | O(k), O(n) worst case | O(k), O(n) worst case | `search()` stops at the first match and examines long histories with constant auxiliary memory. |
 | Reverse printing | O(n) | O(n) for the array of references | O(n) | O(n) on the call stack | `printInReverse()` walks an array from the end and avoids the call-stack depth limit. `printInReverseRecursive()` demonstrates how returning from calls produces the same order. |
+
+# Day 3 — Mini-Challenge 12. Patitas Motor v1.0
+
+The release connects the catalog, reception, editor, and registry through `node demo.js`. The five sections show the service hierarchy, an emergency-priority morning schedule, a record correction with undo and redo, the resulting histories, and a service path with a discounted package price. The final runner exercises each structure with ordinary and edge inputs, including an end-to-end check that all seven new consultations appear exactly once under the correct pets.
+
+The engine modules now live in `src/estructuras/` and `src/dominio/`. The release uses English module names, appointment fields, and catalog labels. The catalog's placeholder was replaced with an eye examination under Ophthalmology, bringing the catalog to ten services and four category levels. The simulated consultation costs are sample data for the demo.
+
+## Twelve-challenge build map
+
+The commit column identifies each challenge's implementation milestone. Earlier preparatory changes and later corrections remain in the Git history. The `v1.0` tag identifies the release commit for challenge 12.
+
+| Challenge | Result | Structure and reason | Milestone |
+|---|---|---|---|
+| 1. The first consultation | Linked individual appointments and walked the resulting chain. | A node holds the appointment and its next pointer. The same node model supports the list, queue, and stack. | `b3602c7` |
+| 2. Clinical history as a list | Added appointments at either end and traversed the history. | A singly linked list with head and tail pointers supports constant-time insertion at both ends. | `4a112fe` |
+| 3. Correcting a history | Added search, insertion after a match, and deletion with endpoint handling. | Predicate-based traversal locates a record. Adjusting links preserves the remaining sequence for the registry and editor. | `f6882af` |
+| 4. Patitas v0.1 | Created independent histories and generated a clinical report. | A Map provides direct access to a pet's linked list, which later receives completed reception appointments. | `da6dd72` |
+| 5. The waiting room | Built and benchmarked the FIFO queue. | A linked queue uses front and rear pointers to serve arrivals in order without shifting entries. | `a4f4388` |
+| 6. Emergencies first | Added priority dispatch and simulated appointments using arrival times. | Two FIFO queues preserve order within each priority and allow reception to check for emergencies in constant time. | `9757358` |
+| 7. Undo and redo | Implemented reversible adds and deletes, including restoration at the original index. | Two LIFO stacks expose the most recent action first. The saved list index preserves appointment order after undo. | `f068fc4` |
+| 8. Patitas v0.2 | Connected completed consultations to histories and corrected a registration error. | The queues feed the simulation, linked histories keep the results, and the editor's stacks reverse the mistaken action. | `6382744` |
+| 9. The nested catalog | Implemented listing, counting, and depth measurement for service categories. | A category tree represents arbitrary nesting. Recursive traversal visits children with the same rule at each level. | `7ca5ad6` |
+| 10. Paths and packages | Added service lookup, full paths, price filtering, and package totals. | Depth-first search follows each category branch. Summing descendants before discounting applies the package discount once. | `b1fefaf` |
+| 11. Recursive history | Compared recursive and iterative operations and reproduced the 100,000-node stack overflow. | Recursion makes the node-plus-rest model explicit. The stored count and iterative operations avoid one call frame per record in routine engine use. | `1df2b00` |
+| 12. Patitas v1.0 | Delivered the unified demo, final tests, module layout, and product documentation. | The demo composes the registry, queues, stacks, and catalog tree through their existing domain operations. | `v1.0` |

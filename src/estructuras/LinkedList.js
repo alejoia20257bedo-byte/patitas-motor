@@ -1,4 +1,4 @@
-const Nodo = require("../src/Nodo");
+const Node = require("./Node");
 
 class LinkedList {
     constructor() {
@@ -7,7 +7,7 @@ class LinkedList {
         this.size = 0;
     }
     addAtTheEnd(data) {
-        const newNode = new Nodo(data);
+        const newNode = new Node(data);
         if (this.isEmpty()) {
             this.head = newNode;
             this.tail = newNode;
@@ -18,7 +18,7 @@ class LinkedList {
         this.size++;
     }
     addAtTheBeginning(data) {
-        const newNode = new Nodo(data);
+        const newNode = new Node(data);
         if (this.isEmpty()) {
             this.head = newNode;
             this.tail = newNode;
@@ -61,7 +61,7 @@ class LinkedList {
     getTotalCost() {
         let total = 0;
         this.traverse(appointment => {
-            total += appointment.costo;
+            total += appointment.cost;
         });
         return total;
     }
@@ -70,7 +70,7 @@ class LinkedList {
             if (node === null) {
                 return total;
             }
-            return sum(node.next, total + node.data.costo);
+            return sum(node.next, total + node.data.cost);
         }
 
         return sum(this.head, 0);
@@ -119,7 +119,7 @@ class LinkedList {
         let current = this.head;
         while (current !== null) {
             if (condition(current.data)) {
-                const newNode = new Nodo(data);
+                const newNode = new Node(data);
                 newNode.next = current.next;
                 current.next = newNode;
                 if (current === this.tail) {
@@ -180,7 +180,7 @@ class LinkedList {
         for (let i = 0; i < index - 1; i++) {
             previous = previous.next;
         }
-        const newNode = new Nodo(data);
+        const newNode = new Node(data);
         newNode.next = previous.next;
         previous.next = newNode;
         this.size++;

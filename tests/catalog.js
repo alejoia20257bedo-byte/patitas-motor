@@ -2,13 +2,13 @@
 const assert = require("node:assert/strict");
 
 const {
-    catalogo,
+    catalog,
     findService,
     getServicePath,
     sumServicePrices,
     getPackagePrice,
     getServicesInRange
-} = require("../src/catalogo");
+} = require("../src/dominio/catalog");
 
 // -----------------------------------------
 // 1. Test findService()
@@ -17,19 +17,19 @@ const {
 console.log("Testing findService()...");
 
 // Service in a main category
-assert.deepEqual(findService(catalogo, "Rabia"), {
-    nombre: "Rabia",
-    precio: 45000
+assert.deepEqual(findService(catalog, "Rabies"), {
+    name: "Rabies",
+    price: 45000
 });
 
 // Service in a nested category
-assert.deepEqual(findService(catalogo, "Gata"), {
-    nombre: "Gata",
-    precio: 280000
+assert.deepEqual(findService(catalog, "Cat spay"), {
+    name: "Cat spay",
+    price: 280000
 });
 
 // Nonexistent service
-assert.equal(findService(catalogo, "Peluquería"), null);
+assert.equal(findService(catalog, "Grooming"), null);
 
 console.log("✓ findService() passed");
 
@@ -41,19 +41,19 @@ console.log("Testing getServicePath()...");
 
 // Service in a main category
 assert.deepEqual(
-    getServicePath(catalogo, "Rabia"),
-    ["Patitas", "Vacunas", "Rabia"]
+    getServicePath(catalog, "Rabies"),
+    ["Patitas", "Vaccines", "Rabies"]
 );
 
 // Service in a nested category
 assert.deepEqual(
-    getServicePath(catalogo, "Gata"),
-    ["Patitas", "Cirugías", "Esterilización", "Gata"]
+    getServicePath(catalog, "Cat spay"),
+    ["Patitas", "Surgery", "Sterilization", "Cat spay"]
 );
 
 // Nonexistent service
 assert.equal(
-    getServicePath(catalogo, "Peluquería"),
+    getServicePath(catalog, "Grooming"),
     null
 );
 
@@ -65,21 +65,21 @@ console.log("✓ getServicePath() passed");
 
 console.log("Testing sumServicePrices()...");
 
-const cirugias = catalogo.subcategorias.find(
-    category => category.nombre === "Cirugías"
+const surgery = catalog.subcategories.find(
+    category => category.name === "Surgery"
 );
 
-const esterilizacion = cirugias.subcategorias.find(
-    category => category.nombre === "Esterilización"
+const sterilization = surgery.subcategories.find(
+    category => category.name === "Sterilization"
 );
 
-const limpiezaDental = cirugias.subcategorias.find(
-    category => category.nombre === "Limpieza dental"
+const dentalCleaning = surgery.subcategories.find(
+    category => category.name === "Dental cleaning"
 );
 
-assert.equal(sumServicePrices(esterilizacion), 630000);
-assert.equal(sumServicePrices(limpiezaDental), 150000);
-assert.equal(sumServicePrices(cirugias), 780000);
+assert.equal(sumServicePrices(sterilization), 630000);
+assert.equal(sumServicePrices(dentalCleaning), 150000);
+assert.equal(sumServicePrices(surgery), 780000);
 
 console.log("✓ sumServicePrices() passed");
 
@@ -89,19 +89,19 @@ console.log("✓ sumServicePrices() passed");
 
 console.log("Testing getPackagePrice()...");
 
-const vacunas = catalogo.subcategorias.find(
-    category => category.nombre === "Vacunas"
+const vaccines = catalog.subcategories.find(
+    category => category.name === "Vaccines"
 );
 
-assert.equal(getPackagePrice(esterilizacion), 567000);
-assert.equal(getPackagePrice(limpiezaDental), 135000);
-assert.equal(getPackagePrice(cirugias), 702000);
-assert.equal(getPackagePrice(vacunas), 117000);
+assert.equal(getPackagePrice(sterilization), 567000);
+assert.equal(getPackagePrice(dentalCleaning), 135000);
+assert.equal(getPackagePrice(surgery), 702000);
+assert.equal(getPackagePrice(vaccines), 117000);
 
 // Check that the discount is applied only once
 assert.equal(
-    getPackagePrice(cirugias),
-    sumServicePrices(cirugias) * 0.90
+    getPackagePrice(surgery),
+    sumServicePrices(surgery) * 0.90
 );
 
 console.log("✓ getPackagePrice() passed");
@@ -115,53 +115,53 @@ console.log("Testing getServicesInRange()...");
 const min = 80000;
 const max = 150000;
 
-const results = getServicesInRange(catalogo, min, max);
+const results = getServicesInRange(catalog, min, max);
 
 const expectedNames = [
-    "Consulta a domicilio",
-    "Dermatología",
-    "Cardiología",
-    "Con anestesia",
-    "Triple felina"
+    "Home consultation",
+    "Dermatology",
+    "Cardiology",
+    "Dental cleaning with anesthesia",
+    "Feline triple vaccine"
 ];
 
-// Account for the optional Oftalmología service
+// Account for the optional Ophthalmology service
 // added during Mini-Challenge 9.
-const consultas = catalogo.subcategorias.find(
-    category => category.nombre === "Consultas"
+const consultations = catalog.subcategories.find(
+    category => category.name === "Consultations"
 );
 
-const especializada = consultas.subcategorias.find(
-    category => category.nombre === "Especializada"
+const specialist = consultations.subcategories.find(
+    category => category.name === "Specialist care"
 );
 
-const oftalmologia = especializada.subcategorias.find(
-    category => category.nombre === "Oftalmología"
+const ophthalmology = specialist.subcategories.find(
+    category => category.name === "Ophthalmology"
 );
 
-if (oftalmologia) {
-    for (const service of oftalmologia.servicios) {
-        if (service.precio >= min && service.precio <= max) {
-            expectedNames.push(service.nombre);
+if (ophthalmology) {
+    for (const service of ophthalmology.services) {
+        if (service.price >= min && service.price <= max) {
+            expectedNames.push(service.name);
         }
     }
 }
 
 // Verify the exact matching service names
 assert.deepEqual(
-    results.map(service => service.nombre).sort(),
+    results.map(service => service.name).sort(),
     expectedNames.sort()
 );
 
 // Verify that every price is inside the range
 for (const service of results) {
-    assert.ok(service.precio >= min);
-    assert.ok(service.precio <= max);
+    assert.ok(service.price >= min);
+    assert.ok(service.price <= max);
 }
 
 // No matching services
 assert.deepEqual(
-    getServicesInRange(catalogo, 500000, 600000),
+    getServicesInRange(catalog, 500000, 600000),
     []
 );
 
@@ -174,13 +174,13 @@ console.log("✓ getServicesInRange() passed");
 console.log("Testing empty category...");
 
 const emptyCategory = {
-    nombre: "Empty",
-    servicios: [],
-    subcategorias: []
+    name: "Empty",
+    services: [],
+    subcategories: []
 };
 
-assert.equal(findService(emptyCategory, "Gata"), null);
-assert.equal(getServicePath(emptyCategory, "Gata"), null);
+assert.equal(findService(emptyCategory, "Cat spay"), null);
+assert.equal(getServicePath(emptyCategory, "Cat spay"), null);
 assert.equal(sumServicePrices(emptyCategory), 0);
 assert.equal(getPackagePrice(emptyCategory), 0);
 
@@ -198,19 +198,19 @@ console.log("✓ Empty category tests passed");
 console.log("Testing early return...");
 
 const earlyReturnCategory = {
-    nombre: "Test",
-    servicios: [
-        { nombre: "Target", precio: 10000 }
+    name: "Test",
+    services: [
+        { name: "Target", price: 10000 }
     ],
-    subcategorias: [
+    subcategories: [
         {
-            get servicios() {
+            get services() {
                 throw new Error(
                     "Search continued after finding Target!"
                 );
             },
-            nombre: "Should not be visited",
-            subcategorias: []
+            name: "Should not be visited",
+            subcategories: []
         }
     ]
 };
@@ -219,7 +219,7 @@ const earlyReturnCategory = {
 // the subcategory that throws an error.
 assert.deepEqual(
     findService(earlyReturnCategory, "Target"),
-    { nombre: "Target", precio: 10000 }
+    { name: "Target", price: 10000 }
 );
 
 assert.deepEqual(

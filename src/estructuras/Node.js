@@ -1,4 +1,4 @@
-class Nodo {
+class Node {
     constructor(data) {
         this.data = data;
         // null means the node doesn't point to another node yet.
@@ -6,4 +6,4 @@ class Nodo {
     }
 }
 
-module.exports = Nodo;
+module.exports = Node;

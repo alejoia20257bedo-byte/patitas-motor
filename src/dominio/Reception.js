@@ -1,4 +1,4 @@
-const Queue = require("./cola");
+const Queue = require("../estructuras/Queue");
 
 class Reception{
     constructor() {
@@ -6,9 +6,9 @@ class Reception{
         this.general = new Queue()
     }
     registerArrival(turn) {
-        if (turn.tipo === "Emergency") {
+        if (turn.type === "Emergency") {
             this.emergencies.enqueue(turn)
-        } else if (turn.tipo === "General") {
+        } else if (turn.type === "General") {
             this.general.enqueue(turn)
         }
     }

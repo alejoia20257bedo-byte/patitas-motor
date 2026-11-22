@@ -1,6 +1,6 @@
 
 const assert = require("node:assert/strict");
-const LinkedList = require("../src/ListaEnlazada");
+const LinkedList = require("../src/estructuras/LinkedList");
 
 // Helper function to verify the list's state
 function checkList(list, expectedData, expectedHead, expectedTail) {

@@ -1,280 +1,74 @@
-# 🐾 Patitas — Clinical Record Engine v0.1
+# Patitas Motor v1.0
 
-A veterinary clinical record management system built with JavaScript and Node.js.
+Patitas Motor is a command-line veterinary clinic engine. It keeps a clinical history for each pet, prioritizes emergencies in the waiting room, supports undo and redo for history edits, and calculates prices from a nested service catalog. The demonstration uses fictional clinic records and sample prices in Colombian pesos (COP).
 
-This project was developed to practice fundamental data structures, particularly singly linked lists, and apply them to managing veterinary medical histories.
+## Run the demo and tests
 
-## Features
+Use Node.js 22 or newer and Git. The engine uses CommonJS and has no dependencies to install.
 
-The application currently supports:
-
-- Creating independent medical histories for multiple pets.
-- Registering new medical appointments.
-- Adding appointments at the beginning or end of a linked list.
-- Searching for appointments using condition functions.
-- Inserting appointments after matching records.
-- Deleting appointments while preserving the list's connections.
-- Displaying medical histories in chronological order.
-- Calculating total medical expenses for each pet.
-- Finding recorded vaccinations.
-
-## Technologies
-
-- **JavaScript:** Application logic and data structures.
-- **Node.js:** JavaScript runtime.
-- **Git:** Version control.
-- **GitHub:** Source code repository.
-
-No external dependencies are required.
-
-## Project Structure
-
-```text
-patitas-motor/
-├── src/
-│   ├── Nodo.js
-│   ├── ListaEnlazada.js
-│   ├── RegistroClinico.js
-│   └── report.js
-├── tests/
-│   ├── nodos.js
-│   └── list.js
-├── logbook.md
-└── README.md
-```
-
-### Main Components
-
-**`Nodo.js`**
-
-Defines the basic node structure. Each node stores data and a reference to the next node.
-
-**`ListaEnlazada.js`**
-
-Implements a singly linked list with references to the head and tail.
-
-Supported methods include:
-
-- `addAtTheEnd(data)`
-- `addAtTheBeginning(data)`
-- `traverse(callback)`
-- `toArray()`
-- `isEmpty()`
-- `getSize()`
-- `search(condition)`
-- `insertAfter(condition, data)`
-- `delete(condition)`
-
-**`RegistroClinico.js`**
-
-Implements the `ClinicalRegistry` class, which manages a linked list for each pet using a JavaScript `Map`.
-
-**`report.js`**
-
-Loads the clinic's sample medical records and generates a report containing appointment details, total expenses, and vaccination information.
-
-## How to Run
-
-### Prerequisites
-
-Make sure Node.js and Git are installed.
-
-Check your Node.js installation:
-
-```bash
-node --version
-```
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/YOUR_USERNAME/patitas-motor.git
-```
-
-Replace `YOUR_USERNAME` with your GitHub username.
-
-### 2. Navigate to the Project
-
-```bash
+```sh
+git clone https://github.com/alejoia20257bedo-byte/patitas-motor.git
 cd patitas-motor
+git checkout v1.0
+node demo.js
+node pruebas/todo.js
 ```
 
-### 3. Generate the Clinical Report
+If GitHub asks you to authenticate, use an account with access to the repository. The test runner prints `OK` or `FALLA` (failure) for each check and exits with status 1 if any check fails. For the linked-list recursion experiment run `node tests/listRecursion.js`. The expected stack overflow at 100,000 nodes is verified as part of that experiment.
 
-```bash
-node src/report.js
-```
+### What the demo shows
 
-The program displays the medical histories of Lola, Toby, and Mía.
+1. **Service catalog** — An indented tree with 10 services and four category levels.
+2. **Morning reception** — Seven 20-minute consultations, with emergency priority applied when the current consultation ends. The expected service order is Toby, Luna, Kira, Rocky, Max, Simón, Nala. Average wait is 8.33 minutes for emergencies and 58.75 minutes for general patients.
+3. **Undo and redo** — Undo removes Luna's consultation from Max's history. After the entry is made under Luna, undo and redo show that the corrected entry can be removed and restored.
+4. **Final histories** — Each pet's appointments and total costs. The records retain insertion order.
+5. **Service lookup and package pricing** — Cat spay costs 280,000 COP at `Patitas > Surgery > Sterilization > Cat spay`. The Surgery package costs 702,000 COP after one 10% discount on the 780,000 COP subtotal.
 
-### 4. Run the Tests
+## Source layout
 
-```bash
-node tests/list.js
-```
+| Location | Responsibility |
+|---|---|
+| `demo.js` | Runs the five sections and connects the domain modules. |
+| `src/estructuras/` | `Node`, `LinkedList`, `Queue`, and `Stack` implement the reusable data structures. |
+| `src/dominio/` | `ClinicalRegistry`, `Reception`, `Editor`, and `catalog.js` implement clinic operations. |
+| `src/simulation.js` | Runs the morning schedule and formats its report. |
+| `src/report.js` | Provides the sample histories and a standalone clinical report. |
+| `pruebas/todo.js` | Runs normal, edge, and integration checks for the release. |
+| `tests/` | Holds focused checks, the queue benchmark, and the stack-overflow experiment. |
+| `logbook.md` | Records design diagrams, execution traces, trade-offs, and the 12 challenge milestones. |
 
-The test suite verifies linked-list insertion, searching, deletion, and important edge cases.
+### How the structures fit together
 
-## Sample Clinical Report
+- **Node and singly linked list.** A node stores a value and a pointer to the next node. Each pet history keeps head and tail pointers so it can append appointments in constant time. A stored size counter gives an immediate count.
+- **Map.** The clinical registry uses the pet's name as a key and gives each pet a separate linked list. Appointments used for totals supply a numeric `cost` in COP.
+- **FIFO queues.** Reception puts emergency and general arrivals into separate queues. It checks the emergency queue first and serves each queue in arrival order. A consultation already in progress finishes before another patient is called.
+- **LIFO stacks.** The editor places each successful edit on the undo stack. Undo transfers it to the redo stack and redo transfers it back. A new edit clears the redo stack. A deletion stores the original list index so undo can restore the appointment to the same position.
+- **Category tree.** A category has a `name`, a `services` array, and a `subcategories` array. Each service has a `name` and a `price`. Depth-first traversal lists the tree, finds the first exact service name and its path, filters by inclusive price range, and totals a package before applying the discount.
 
-| Pet | Appointments | Total Cost | Vaccination |
-|---|---:|---:|---|
-| Lola | 3 | $275.000 | 02/02 |
-| Toby | 3 | $265.000 | 05/04 |
-| Mía | 2 | $280.000 | No record |
+Records and edits live in memory for the duration of the process. Pet names are unique keys in this model. The registry appends records in the order received. Reverse printing presents that order from last to first.
 
-**Total:** 8 appointments across 3 pets, representing $820.000 COP in medical expenses.
+## Operation complexity
 
-## Data Structures
+The table gives worst-case costs unless noted. Space is auxiliary and excludes previously stored records and emitted output. In the table, `n` is the history length, `c` is the number of categories, `s` is the number of services, `h` is the maximum category depth, `r` is the number of matching services, and `b` is the number of characters printed by the catalog listing. Callback and predicate costs are assumed constant. Array appends are amortized.
 
-### Singly Linked List
-
-Each node contains:
-
-- `data`: The stored medical appointment.
-- `next`: A reference to the next node.
-
-The list maintains:
-
-- `head`: First node.
-- `tail`: Last node.
-- `size`: Number of nodes.
-
-Maintaining both head and tail references allows inserting nodes at either end in O(1) time.
-
-### Map
-
-The clinical registry uses a JavaScript `Map` to associate pet names with their corresponding linked lists.
-
-This allows the system to organize multiple independent medical histories.
-
-## Development Progress
-
-- **Mini-Challenge 1:** Nodes and manual connections.
-- **Mini-Challenge 2:** Linked-list insertion and traversal.
-- **Mini-Challenge 3:** Searching, insertion after a node, and deletion.
-- **Mini-Challenge 4:** Clinical registry and reporting.
-
-## Current Limitations
-
-- Medical records are stored in memory and disappear when the program ends.
-- Appointment dates do not include a year.
-- Appointments are displayed in insertion order, so records must be registered chronologically.
-- Vaccination searching returns the first matching record, which may not be the latest if multiple vaccinations exist.
-- Pet names are used as identifiers, so pets sharing a name cannot yet be distinguished.
-
-## Future Improvements
-
-- Persistent data storage.
-- Unique identifiers for pets.
-- Automatic chronological ordering.
-- More advanced vaccination searches.
-- Appointment scheduling and waiting-room management.
-
-## Version
-
-**v0.1 — Initial Clinical Record Engine**
-
-Developed as a JavaScript data structures learning project.
-
-
-# Patitas Motor — v0.2
-
-A JavaScript learning project that implements the core operations of a veterinary clinic using custom data structures.
-
-## Features
-
-- **Clinical histories:** Store medical appointments in linked lists.
-- **FIFO waiting queues:** Register and serve patients in arrival order.
-- **Emergency priority:** Attend waiting emergency patients before general consultations.
-- **Event-based simulation:** Calculate consultation times and waiting times.
-- **Undo/Redo editor:** Reverse and reapply clinical-history changes using stacks.
-- **Error correction:** Recover from an appointment registered under the wrong pet.
-- **Clinical reports:** Display consultation order, waiting times, and updated histories.
-- **Safety checks:** Handle empty queues and stacks without crashing.
-
-## Data Structures
-
-| Structure | Implementation | Purpose |
-|---|---|---|
-| Linked List | `src/ListaEnlazada.js` | Clinical histories |
-| Queue | `src/Cola.js` | Patient waiting rooms |
-| Stack | `src/Pila.js` | Undo and Redo |
-| Clinical Registry | `src/RegistroClinico.js` | Histories organized by pet |
-| Reception | `src/Recepcion.js` | Emergency-priority scheduling |
-| Editor | `src/Editor.js` | Reversible changes |
-
-## Requirements
-
-- Node.js installed
-- No external dependencies required for the core implementation
-
-## Running the Simulation
-
-From the project root:
-
-```bash
-node src/simulacion.js
-```
-
-The simulation reproduces a Saturday morning with seven patients and 20-minute consultations.
-
-The program:
-
-1. Registers patients as they arrive.
-2. Prioritizes emergency consultations.
-3. Calculates individual waiting times.
-4. Records completed consultations in clinical histories.
-5. Simulates and corrects a receptionist's mistake using Undo.
-6. Prints the attendance report and updated clinical histories.
-7. Verifies key integration requirements.
-
-### Expected Results
-
-**Attendance order:**
-
-Toby → Luna → Kira → Rocky → Max → Simón → Nala
-
-**Average waiting time:**
-
-- Emergency patients: 8.33 minutes
-- General patients: 58.75 minutes
-
-**Final clinical histories:** One correct completed appointment per pet.
-
-## Running Tests
-
-```bash
-node tests/cola.js
-node tests/benchmark.js
-node tests/pila.js
-node tests/editor.js
-node src/simulacion.js
-```
-
-These commands verify the queue implementation, queue performance comparison, stack behavior, Undo/Redo workflow, and integrated simulation.
-
-## Version History
-
-### v0.1
-
-- Linked-node implementation
-- Singly linked list
-- Clinical registry
-- Appointment search, insertion, and deletion
-
-### v0.2
-
-- FIFO queue
-- Emergency-priority reception
-- Event-based consultation simulation
-- Node-based LIFO stack
-- Undo/Redo clinical editor
-- Integration of completed consultations with clinical histories
-- Registration-error correction
-- Empty waiting-room safety
-- Updated documentation and reporting
-
-## Next Milestone
-
-**Day 3 — Mini-Challenge 9:** Use recursion to organize nested categories in the veterinary clinic's service catalog.
+| Structure | Operations | Time | Auxiliary or result space |
+|---|---|---|---|
+| Node | Construct, read or update the value, follow or link the next pointer | O(1) | O(1) |
+| Linked list | `addAtTheBeginning`, `addAtTheEnd`, `getSize`, `isEmpty` | O(1) | O(1) |
+| Linked list | `search`, `indexOf`, `insertAfter`, `delete` | O(n), with early exit on a match | O(1) |
+| Linked list | `insertAt` | O(1) at either end or for an invalid index, O(n) worst case for an interior index | O(1) |
+| Linked list | `traverse`, `getTotalCost` | O(n) | O(1) |
+| Linked list | `toArray`, `printInReverse` | O(n) | O(n) references |
+| Linked list | `getSizeRecursive`, `getTotalCostRecursive`, `printInReverseRecursive` | O(n) | O(n) call stack |
+| Linked list | `searchRecursive` | O(n), with early exit on a match | O(n) call stack in the worst case |
+| Queue | `enqueue`, `dequeue`, `peek`, `getSize`, `isEmpty` | O(1) | O(1) |
+| Stack | `push`, `pop`, `peek`, `getSize`, `isEmpty` | O(1) | O(1) |
+| Map of histories | `registerAppointment`, `getHistory` | O(1) average in Node.js for map access, plus O(1) to append | O(1) per call |
+| Two FIFO queues | `registerArrival`, `callNext` | O(1) | O(1) |
+| Two stacks and a linked list | Editor `add` | O(1) average, including the map lookup and resetting the redo stack reference | O(1) |
+| Two stacks and a linked list | Editor `delete`, `undo`, `redo` | O(n) worst case when an appointment must be found or its position restored. Empty undo and redo and redoing an append take O(1) on average. | O(1) |
+| Category tree | `countServices`, `getDepth` | O(c) | O(h) call stack |
+| Category tree | `listCatalog` | O(c + s + b), including formatting and emitting the listing | O(h) call stack plus indentation strings, up to O(h²) characters if retained in all active calls |
+| Category tree | `findService`, `getServicePath` | O(c + s), with early exit on a match | O(h) including recursion and any returned path |
+| Category tree | `sumServicePrices`, `getPackagePrice` | O(c + s) | O(h) call stack |
+| Category tree | `getServicesInRange` | O(c + s) | O(h + r) including the result |

@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const Stack = require("../src/Pila");
+const Stack = require("../src/estructuras/Stack");
 
 const stack = new Stack();
 assert.equal(stack.isEmpty(), true);

@@ -1,15 +1,15 @@
 
 const assert = require("node:assert/strict");
-const Queue = require("../src/cola");
+const Queue = require("../src/estructuras/Queue");
 
 const TOTAL = 100000;
 
 // Sample patient turn
 const patient = {
-    mascota: "Lola",
+    pet: "Lola",
     tutor: "Carlos",
-    horaLlegada: "08:00",
-    motivo: "Vaccination"
+    arrivalTime: "08:00",
+    reason: "Vaccination"
 };
 
 // ----------------------------------
