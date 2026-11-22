@@ -2597,3 +2597,238 @@ The expected simulation attends seven patients, calculates individual and averag
 
 The next development milestone is Day 3, Mini-Challenge 9, which will introduce recursion to organize nested categories in the veterinary service catalog.
 
+# Day 3 — Mini-Challenge 9: Recursive Service Catalog
+
+## 1. Objective
+
+The objective of this challenge is to understand and implement recursion using the Patitas veterinary service catalog.
+
+The catalog contains categories, services, and nested subcategories. Each subcategory follows the same structure as its parent.
+
+The challenge requires three recursive functions:
+
+- `countServices(category)`: Count all services in a category and its descendants.
+- `listCatalog(category, level)`: Display the catalog hierarchy with indentation and prices.
+- `getDepth(category)`: Calculate the maximum category depth.
+
+## 2. Catalog Structure
+
+The original catalog contains three main categories:
+
+- **Consultas:** General consultation, home consultation, and an `Especializada` subcategory containing Dermatology and Cardiology.
+- **Cirugías:** `Esterilización` and `Limpieza dental`, containing three services in total.
+- **Vacunas:** Rabies and triple feline vaccines.
+
+The complete catalog contains **9 services**.
+
+Its maximum depth is **3 category levels**, counting `Patitas` as the first level.
+
+## 3. Understanding Recursion
+
+Recursion is a programming technique in which a function calls itself to solve smaller versions of the same problem.
+
+Every recursive function must have:
+
+1. **Base case:** The situation in which no further recursive calls are required.
+2. **Reduction:** How the function moves to a smaller subproblem.
+3. **Combination:** How the current result is combined with the results of recursive calls.
+
+In this challenge, recursion is appropriate because every category contains subcategories with the same structure as the parent.
+
+## 4. Recursive Design — countServices(category)
+
+**Purpose:** Count the services directly inside a category and in all its nested subcategories.
+
+### Base Case
+
+When a category has no subcategories, return the number of services directly contained in that category.
+
+No further recursive calls are required.
+
+Example:
+
+`Esterilización` contains two services and no subcategories.
+
+Result: `2`
+
+### Reduction
+
+Iterate through the current category's `subcategorias` array.
+
+For each subcategory, recursively call `countServices()`.
+
+Each call processes a smaller section of the catalog.
+
+### Combination
+
+Start with the number of services in the current category.
+
+Add the results returned by every recursive call.
+
+Return the accumulated total.
+
+### Expected Result
+
+For the original catalog:
+
+`countServices(catalogo) = 9`
+
+For `Cirugías`:
+
+`0 + 2 + 1 = 3 services`
+
+## 5. Recursive Design — listCatalog(category, level)
+
+**Purpose:** Display all categories and services with indentation based on their position in the hierarchy.
+
+### Base Case
+
+When a category contains no subcategories, print the category name and its services.
+
+No additional recursive calls are made.
+
+### Reduction
+
+For every subcategory, call `listCatalog()` recursively with an increased level.
+
+Each recursive call processes one lower level of the catalog.
+
+### Combination
+
+Print the current category and its services, then display each nested subcategory in order.
+
+Use indentation based on `level` to represent the hierarchy.
+
+Services must include their names and prices.
+
+### Expected Result
+
+The function must display all categories and services without requiring hardcoded logic for each nesting level.
+
+## 6. Recursive Design — getDepth(category)
+
+**Purpose:** Calculate the maximum number of category levels in the catalog.
+
+### Base Case
+
+If a category has no subcategories, its depth is `1`.
+
+### Reduction
+
+Calculate the depth of every subcategory using recursive calls.
+
+### Combination
+
+Find the largest depth among the subcategories and add `1` for the current category.
+
+This produces the maximum depth rather than the sum of all branch depths.
+
+### Expected Result
+
+Original catalog:
+
+`getDepth(catalogo) = 3`
+
+After adding a new category inside `Especializada`:
+
+`getDepth(catalogo) = 4`
+
+## 7. Recursive Design Summary
+
+| Function | Base Case | Reduction | Combination |
+|---|---|---|---|
+| `countServices()` | No subcategories: return own service count | Count each subcategory recursively | Sum own services and subcategory totals |
+| `listCatalog()` | No subcategories: print current category and services | List each subcategory with `level + 1` | Print the complete hierarchy in order |
+| `getDepth()` | No subcategories: return 1 | Calculate each subcategory's depth | Return 1 + maximum child depth |
+
+## 8. Expected Behavior After Extending the Catalog
+
+A new subcategory named `Oftalmología` will be added inside `Especializada`.
+
+It will contain one additional service.
+
+The recursive functions should automatically handle the new structure without changing their implementation.
+
+Expected results:
+
+| Measurement | Original Catalog | Extended Catalog |
+|---|---:|---:|
+| Total services | 9 | 10 |
+| Maximum depth | 3 | 4 |
+
+The listing function should also display the new category at the correct indentation level.
+
+## 9. Implementation and Verification
+
+*To be completed after implementing and testing the three recursive functions.*
+
+The implementation must verify that:
+
+- [ ] `countServices(catalogo)` returns 9.
+- [ ] `listCatalog()` displays all categories and prices.
+- [ ] `getDepth(catalogo)` returns 3.
+- [ ] Adding `Oftalmología` increases the total service count to 10.
+- [ ] The maximum depth increases to 4.
+- [ ] All three functions handle the new category without modifying their logic.
+- [ ] The call-stack trace for `Cirugías` is documented.
+
+## 10. Conclusion
+
+The recursive design demonstrates how a function can process arbitrarily nested structures by repeatedly applying the same logic to smaller subcategories.
+
+The main advantage is that the implementation does not need to know the number of category levels in advance.
+
+The next step is to implement and test each recursive function separately.
+
+
+## Recursive Call Stack Trace — Cirugías
+
+The function `countServices()` was traced using the `Cirugías` category.
+
+`Cirugías` contains no direct services and has two subcategories:
+
+- `Esterilización`, with 2 services.
+- `Limpieza dental`, with 1 service.
+
+### Execution Trace
+
+| Step | Function call or return | Active call stack (bottom → top) | Result |
+|---|---|---|---|
+| 1 | Call `countServices(Cirugías)` | Cirugías | Initial total = 0 |
+| 2 | Call `countServices(Esterilización)` | Cirugías → Esterilización | Child total = 2 |
+| 3 | Return from Esterilización | Cirugías | Cirugías total = 2 |
+| 4 | Call `countServices(Limpieza dental)` | Cirugías → Limpieza dental | Child total = 1 |
+| 5 | Return from Limpieza dental | Cirugías | Cirugías total = 3 |
+| 6 | Return from Cirugías | Empty | Final result = 3 |
+
+### Explanation
+
+JavaScript first calls `countServices(Cirugías)`.
+
+Since Cirugías has no direct services, its initial total is zero.
+
+The function then recursively calls `countServices(Esterilización)`. This subcategory has two services and no further subcategories, so it returns 2.
+
+Execution returns to Cirugías, which updates its total to 2.
+
+Next, the function calls `countServices(Limpieza dental)`. This category contains one service and no further subcategories, so it returns 1.
+
+Cirugías adds the returned value to its total:
+
+`0 + 2 + 1 = 3`
+
+Finally, `countServices(Cirugías)` returns 3.
+
+### Connection to LIFO
+
+The recursive call stack follows the Last In, First Out principle.
+
+When a child function is called, the parent pauses. The child must finish before the parent continues.
+
+This resembles the `Stack` class implemented in Mini-Challenge 7.
+
+### Conclusion
+
+The trace demonstrates how recursion breaks a larger problem into smaller subproblems, processes them using the call stack, and combines their return values.
+
+The result for Cirugías is **3 services**.
