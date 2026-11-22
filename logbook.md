@@ -3027,3 +3027,31 @@ The most important lessons were:
 
 Separating `sumServicePrices()` from `getPackagePrice()` prevents the repeated-discount error and guarantees that the final discount is applied exactly once.
 
+# Día 3 — Mini-reto 11. Recursión en el historial clínico
+
+Cada llamada auxiliar recibe un nodo. El nodo `null` representa la lista vacía y detiene el recorrido. El conteo suma uno al tamaño del resto, el total acumula `costo` de cabeza a cola en el mismo orden que la suma iterativa y la búsqueda devuelve la primera coincidencia o `null` al agotar los nodos.
+
+`imprimirAlReves()` llama primero a su auxiliar sobre `nodo.next`. Mientras avanza, cada llamada conserva su nodo en la pila de llamadas. Al llegar a `null`, las llamadas regresan en orden LIFO y cada una imprime su nodo pendiente. La cola se imprime primero y la cabeza al final, sin arreglos ni pilas explícitas. El orden corresponde a la fecha de atención cuando el historial se registra cronológicamente. La lista conserva sus enlaces.
+
+## Resultados
+
+| Paciente | Tamaño | Costo total (COP) | Primera vacunación | Fechas impresas en orden inverso |
+|---|---:|---:|---|---|
+| Lola | 3 | 275.000 | 02/02 | 20/05, 15/03, 02/02 |
+| Toby | 3 | 265.000 | 05/04 | 05/04, 12/01, 10/01 |
+| Mía | 2 | 280.000 | Sin registro | 25/02, 18/02 |
+
+`node tests/listRecursion.js` compara ambas versiones usando los historiales del reporte. También verifica búsquedas sin coincidencia, una lista vacía y el orden inverso sin modificar el historial.
+
+Con 100.000 atenciones generadas, `getSize()` devolvió 100.000 y `tamanioRecursivo()` produjo `RangeError: Maximum call stack size exceeded` en Node.js v22.20.0 y v26.5.0 con la configuración predeterminada. Para completar el conteo, la función auxiliar tendría que mantener una llamada pendiente por nodo antes de alcanzar `null`. Esa profundidad requiere O(n) de memoria auxiliar en la pila de llamadas y supera el límite del entorno. El ejercicio confirma el error para este tamaño. El límite exacto depende del entorno y de la función.
+
+## Complejidad y decisiones para el motor
+
+`n` representa el tamaño del historial y `k` el número de nodos examinados antes de encontrar una coincidencia o agotar la lista. La memoria indicada es auxiliar y excluye los nodos existentes y el destino de la salida.
+
+| Operación | Tiempo iterativo o sin recursión | Memoria iterativa o sin recursión | Tiempo recursivo | Memoria recursiva | Versión oficial y motivo |
+|---|---|---|---|---|---|
+| Tamaño | O(1) con el contador. O(n) si se recorre la lista. | O(1) en ambos casos | O(n) | O(n) | `getSize()` consulta el contador que las inserciones y los borrados mantienen actualizado. |
+| Costo total | O(n) | O(1) | O(n) | O(n) | `costoTotal()` recorre los nodos con un acumulador de tamaño constante. El reporte usa este método. |
+| Búsqueda | O(k), peor caso O(n) | O(1) | O(k), peor caso O(n) | O(k), peor caso O(n) | `search()` se detiene en la primera coincidencia y puede examinar historiales largos con memoria auxiliar constante. |
+| Impresión inversa | O(n) | O(n) en un arreglo de referencias | O(n) | O(n) en la pila de llamadas | `printInReverse()` recorre el arreglo desde el final y evita el límite de profundidad de llamadas. `imprimirAlReves()` demuestra cómo el retorno de las llamadas produce el mismo orden. |

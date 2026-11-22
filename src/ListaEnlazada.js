@@ -48,6 +48,63 @@ class LinkedList {
     getSize() {
         return this.size;
     }
+    tamanioRecursivo() {
+        function contar(nodo) {
+            if (nodo === null) {
+                return 0;
+            }
+            return 1 + contar(nodo.next);
+        }
+
+        return contar(this.head);
+    }
+    costoTotal() {
+        let total = 0;
+        this.traverse(atencion => {
+            total += atencion.costo;
+        });
+        return total;
+    }
+    costoTotalRecursivo() {
+        function sumar(nodo, total) {
+            if (nodo === null) {
+                return total;
+            }
+            return sumar(nodo.next, total + nodo.data.costo);
+        }
+
+        return sumar(this.head, 0);
+    }
+    buscarRecursivo(condicion) {
+        function buscar(nodo) {
+            if (nodo === null) {
+                return null;
+            }
+            if (condicion(nodo.data)) {
+                return nodo.data;
+            }
+            return buscar(nodo.next);
+        }
+
+        return buscar(this.head);
+    }
+    imprimirAlReves() {
+        function imprimir(nodo) {
+            if (nodo === null) {
+                return;
+            }
+            imprimir(nodo.next);
+            console.log(nodo.data);
+        }
+
+        imprimir(this.head);
+    }
+    printInReverse() {
+        const appointments = this.toArray();
+        for (let index = appointments.length - 1; index >= 0; index--) {
+            console.log(appointments[index]);
+        }
+    }
     search(condition) {
         let current = this.head;
         while (current !== null) {

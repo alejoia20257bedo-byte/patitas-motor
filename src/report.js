@@ -76,36 +76,38 @@ clinic.registerAppointment("Mía", {
 // GENERATE CLINICAL REPORT
 // ----------------------------------
 
-console.log("🐾 PATITAS — CLINICAL REPORT v0.1");
+if (require.main === module) {
+    console.log("🐾 PATITAS — CLINICAL REPORT v0.1");
 
-for (const [pet, history] of clinic.registry) {
-    console.log(`\n--- ${pet}'s Medical History ---`);
+    for (const [pet, history] of clinic.registry) {
+        console.log(`\n--- ${pet}'s Medical History ---`);
 
-    let totalCost = 0;
+        history.traverse((appointment) => {
+            console.log(
+                `${appointment.fecha} | ${appointment.motivo} | ` +
+                `${appointment.veterinario} | ` +
+                `$${appointment.costo.toLocaleString("es-CO")}`
+            );
+        });
 
-    history.traverse((appointment) => {
-        console.log(
-            `${appointment.fecha} | ${appointment.motivo} | ` +
-            `${appointment.veterinario} | ` +
-            `$${appointment.costo.toLocaleString("es-CO")}`
+        const totalCost = history.costoTotal();
+
+        // Find vaccination using the search method
+        const vaccination = history.search(
+            (appointment) => appointment.motivo === "Annual vaccination"
         );
 
-        totalCost += appointment.costo;
-    });
+        console.log(`Appointments: ${history.getSize()}`);
+        console.log(`Total cost: $${totalCost.toLocaleString("es-CO")}`);
 
-    // Find vaccination using the search method
-    const vaccination = history.search(
-        (appointment) => appointment.motivo === "Annual vaccination"
-    );
-
-    console.log(`Appointments: ${history.getSize()}`);
-    console.log(`Total cost: $${totalCost.toLocaleString("es-CO")}`);
-
-    console.log(
-        `Latest vaccination: ${
-            vaccination
-                ? `${vaccination.fecha} — ${vaccination.motivo}`
-                : "No record"
-        }`
-    );
+        console.log(
+            `Latest vaccination: ${
+                vaccination
+                    ? `${vaccination.fecha} — ${vaccination.motivo}`
+                    : "No record"
+            }`
+        );
+    }
 }
+
+module.exports = clinic;
