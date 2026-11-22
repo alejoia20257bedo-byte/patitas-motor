@@ -48,56 +48,56 @@ class LinkedList {
     getSize() {
         return this.size;
     }
-    tamanioRecursivo() {
-        function contar(nodo) {
-            if (nodo === null) {
+    getSizeRecursive() {
+        function count(node) {
+            if (node === null) {
                 return 0;
             }
-            return 1 + contar(nodo.next);
+            return 1 + count(node.next);
         }
 
-        return contar(this.head);
+        return count(this.head);
     }
-    costoTotal() {
+    getTotalCost() {
         let total = 0;
-        this.traverse(atencion => {
-            total += atencion.costo;
+        this.traverse(appointment => {
+            total += appointment.costo;
         });
         return total;
     }
-    costoTotalRecursivo() {
-        function sumar(nodo, total) {
-            if (nodo === null) {
+    getTotalCostRecursive() {
+        function sum(node, total) {
+            if (node === null) {
                 return total;
             }
-            return sumar(nodo.next, total + nodo.data.costo);
+            return sum(node.next, total + node.data.costo);
         }
 
-        return sumar(this.head, 0);
+        return sum(this.head, 0);
     }
-    buscarRecursivo(condicion) {
-        function buscar(nodo) {
-            if (nodo === null) {
+    searchRecursive(condition) {
+        function find(node) {
+            if (node === null) {
                 return null;
             }
-            if (condicion(nodo.data)) {
-                return nodo.data;
+            if (condition(node.data)) {
+                return node.data;
             }
-            return buscar(nodo.next);
+            return find(node.next);
         }
 
-        return buscar(this.head);
+        return find(this.head);
     }
-    imprimirAlReves() {
-        function imprimir(nodo) {
-            if (nodo === null) {
+    printInReverseRecursive() {
+        function print(node) {
+            if (node === null) {
                 return;
             }
-            imprimir(nodo.next);
-            console.log(nodo.data);
+            print(node.next);
+            console.log(node.data);
         }
 
-        imprimir(this.head);
+        print(this.head);
     }
     printInReverse() {
         const appointments = this.toArray();

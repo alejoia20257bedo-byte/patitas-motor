@@ -25,18 +25,18 @@ for (const [pet, count, cost, vaccinationDate, reverseDates] of [
     const history = clinic.getHistory(pet);
     const original = history.toArray();
 
-    assert.equal(history.tamanioRecursivo(), history.getSize());
-    assert.equal(history.tamanioRecursivo(), count);
-    assert.equal(history.costoTotalRecursivo(), history.costoTotal());
-    assert.equal(history.costoTotalRecursivo(), cost);
+    assert.equal(history.getSizeRecursive(), history.getSize());
+    assert.equal(history.getSizeRecursive(), count);
+    assert.equal(history.getTotalCostRecursive(), history.getTotalCost());
+    assert.equal(history.getTotalCostRecursive(), cost);
 
-    const match = history.buscarRecursivo(vaccination);
+    const match = history.searchRecursive(vaccination);
     assert.equal(match, history.search(vaccination));
     assert.equal(match?.fecha ?? null, vaccinationDate);
-    assert.equal(history.buscarRecursivo(absent), history.search(absent));
-    assert.equal(history.buscarRecursivo(() => true), original[0]);
+    assert.equal(history.searchRecursive(absent), history.search(absent));
+    assert.equal(history.searchRecursive(() => true), original[0]);
 
-    const reverseOutput = captureOutput(() => history.imprimirAlReves());
+    const reverseOutput = captureOutput(() => history.printInReverseRecursive());
     assert.deepEqual(reverseOutput, captureOutput(() => history.printInReverse()));
     assert.deepEqual(reverseOutput.map(appointment => appointment.fecha), reverseDates);
     assert.deepEqual(history.toArray(), original);
@@ -44,10 +44,10 @@ for (const [pet, count, cost, vaccinationDate, reverseDates] of [
 }
 
 const empty = new LinkedList();
-assert.equal(empty.tamanioRecursivo(), 0);
-assert.equal(empty.costoTotalRecursivo(), 0);
-assert.equal(empty.buscarRecursivo(() => assert.fail("Unexpected predicate call")), null);
-assert.deepEqual(captureOutput(() => empty.imprimirAlReves()), []);
+assert.equal(empty.getSizeRecursive(), 0);
+assert.equal(empty.getTotalCostRecursive(), 0);
+assert.equal(empty.searchRecursive(() => assert.fail("Unexpected predicate call")), null);
+assert.deepEqual(captureOutput(() => empty.printInReverseRecursive()), []);
 
 const largeHistory = new LinkedList();
 const largeCount = 100_000;
@@ -56,9 +56,9 @@ for (let id = 1; id <= largeCount; id++) {
 }
 
 assert.equal(largeHistory.getSize(), largeCount);
-assert.equal(largeHistory.costoTotal(), largeCount);
+assert.equal(largeHistory.getTotalCost(), largeCount);
 assert.equal(largeHistory.search(appointment => appointment.id === largeCount)?.id, largeCount);
-assert.throws(() => largeHistory.tamanioRecursivo(), error => {
+assert.throws(() => largeHistory.getSizeRecursive(), error => {
     assert.equal(error.toString(), "RangeError: Maximum call stack size exceeded");
     console.log(`Node ${process.version}, ${largeCount} appointments: ${error}`);
     return true;

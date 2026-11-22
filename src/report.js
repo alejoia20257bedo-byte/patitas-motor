@@ -90,7 +90,7 @@ if (require.main === module) {
             );
         });
 
-        const totalCost = history.costoTotal();
+        const totalCost = history.getTotalCost();
 
         // Find vaccination using the search method
         const vaccination = history.search(

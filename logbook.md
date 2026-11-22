@@ -3027,31 +3027,31 @@ The most important lessons were:
 
 Separating `sumServicePrices()` from `getPackagePrice()` prevents the repeated-discount error and guarantees that the final discount is applied exactly once.
 
-# Día 3 — Mini-reto 11. Recursión en el historial clínico
+# Day 3 — Mini-Challenge 11. Recursion in Clinical Histories
 
-Cada llamada auxiliar recibe un nodo. El nodo `null` representa la lista vacía y detiene el recorrido. El conteo suma uno al tamaño del resto, el total acumula `costo` de cabeza a cola en el mismo orden que la suma iterativa y la búsqueda devuelve la primera coincidencia o `null` al agotar los nodos.
+Each recursive helper receives a node. A `null` node represents the empty list and stops the traversal. `getSizeRecursive()` adds one to the size of the remaining list. `getTotalCostRecursive()` accumulates appointment costs from head to tail in the same order as the iterative method. `searchRecursive(condition)` returns the first match or `null` when it reaches the end.
 
-`imprimirAlReves()` llama primero a su auxiliar sobre `nodo.next`. Mientras avanza, cada llamada conserva su nodo en la pila de llamadas. Al llegar a `null`, las llamadas regresan en orden LIFO y cada una imprime su nodo pendiente. La cola se imprime primero y la cabeza al final, sin arreglos ni pilas explícitas. El orden corresponde a la fecha de atención cuando el historial se registra cronológicamente. La lista conserva sus enlaces.
+`printInReverseRecursive()` calls its helper on `node.next` before printing the current appointment. Each call keeps its node on the call stack. After reaching `null`, the calls return in LIFO order and print their pending appointments. The tail prints first and the head prints last, without an array or an explicit stack. This gives newest-first output when appointments were registered chronologically. The list keeps its original links.
 
-## Resultados
+## Results
 
-| Paciente | Tamaño | Costo total (COP) | Primera vacunación | Fechas impresas en orden inverso |
+| Patient | Size | Total cost (COP) | First vaccination | Appointment dates in reverse order |
 |---|---:|---:|---|---|
-| Lola | 3 | 275.000 | 02/02 | 20/05, 15/03, 02/02 |
-| Toby | 3 | 265.000 | 05/04 | 05/04, 12/01, 10/01 |
-| Mía | 2 | 280.000 | Sin registro | 25/02, 18/02 |
+| Lola | 3 | 275,000 | 02/02 | 20/05, 15/03, 02/02 |
+| Toby | 3 | 265,000 | 05/04 | 05/04, 12/01, 10/01 |
+| Mía | 2 | 280,000 | No record | 25/02, 18/02 |
 
-`node tests/listRecursion.js` compara ambas versiones usando los historiales del reporte. También verifica búsquedas sin coincidencia, una lista vacía y el orden inverso sin modificar el historial.
+`node tests/listRecursion.js` compares both versions using the histories from the clinical report. It also checks missing matches, an empty list, and whether reverse printing preserves the history.
 
-Con 100.000 atenciones generadas, `getSize()` devolvió 100.000 y `tamanioRecursivo()` produjo `RangeError: Maximum call stack size exceeded` en Node.js v22.20.0 y v26.5.0 con la configuración predeterminada. Para completar el conteo, la función auxiliar tendría que mantener una llamada pendiente por nodo antes de alcanzar `null`. Esa profundidad requiere O(n) de memoria auxiliar en la pila de llamadas y supera el límite del entorno. El ejercicio confirma el error para este tamaño. El límite exacto depende del entorno y de la función.
+With 100,000 generated appointments, `getSize()` returned 100,000 and `getSizeRecursive()` produced `RangeError: Maximum call stack size exceeded` in Node.js v22.20.0 and v26.5.0 with default settings. Completing the recursive count would require one pending call per node before reaching `null`. That depth requires O(n) auxiliary call-stack memory and exceeds the runtime's stack limit. The exact limit depends on the runtime and the function.
 
-## Complejidad y decisiones para el motor
+## Complexity and Production Choices
 
-`n` representa el tamaño del historial y `k` el número de nodos examinados antes de encontrar una coincidencia o agotar la lista. La memoria indicada es auxiliar y excluye los nodos existentes y el destino de la salida.
+Here `n` is the number of appointments and `k` is the number of nodes examined before a match or the end of the list. Auxiliary memory excludes existing nodes and the output destination.
 
-| Operación | Tiempo iterativo o sin recursión | Memoria iterativa o sin recursión | Tiempo recursivo | Memoria recursiva | Versión oficial y motivo |
+| Operation | Iterative or nonrecursive time | Iterative or nonrecursive memory | Recursive time | Recursive memory | Production choice |
 |---|---|---|---|---|---|
-| Tamaño | O(1) con el contador. O(n) si se recorre la lista. | O(1) en ambos casos | O(n) | O(n) | `getSize()` consulta el contador que las inserciones y los borrados mantienen actualizado. |
-| Costo total | O(n) | O(1) | O(n) | O(n) | `costoTotal()` recorre los nodos con un acumulador de tamaño constante. El reporte usa este método. |
-| Búsqueda | O(k), peor caso O(n) | O(1) | O(k), peor caso O(n) | O(k), peor caso O(n) | `search()` se detiene en la primera coincidencia y puede examinar historiales largos con memoria auxiliar constante. |
-| Impresión inversa | O(n) | O(n) en un arreglo de referencias | O(n) | O(n) en la pila de llamadas | `printInReverse()` recorre el arreglo desde el final y evita el límite de profundidad de llamadas. `imprimirAlReves()` demuestra cómo el retorno de las llamadas produce el mismo orden. |
+| Size | O(1) with the stored count, O(n) with a traversal | O(1) in either case | O(n) | O(n) | `getSize()` reads the count maintained by insertions and deletions. |
+| Total cost | O(n) | O(1) | O(n) | O(n) | The report uses `getTotalCost()`, which traverses the nodes with a single accumulator. |
+| Search | O(k), O(n) worst case | O(1) | O(k), O(n) worst case | O(k), O(n) worst case | `search()` stops at the first match and examines long histories with constant auxiliary memory. |
+| Reverse printing | O(n) | O(n) for the array of references | O(n) | O(n) on the call stack | `printInReverse()` walks an array from the end and avoids the call-stack depth limit. `printInReverseRecursive()` demonstrates how returning from calls produces the same order. |
