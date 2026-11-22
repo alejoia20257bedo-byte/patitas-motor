@@ -2832,3 +2832,198 @@ This resembles the `Stack` class implemented in Mini-Challenge 7.
 The trace demonstrates how recursion breaks a larger problem into smaller subproblems, processes them using the call stack, and combines their return values.
 
 The result for Cirugías is **3 services**.
+
+# Day 3 — Mini-Challenge 10: Recursive Search, Paths, and Package Pricing
+
+## 1. Objective
+
+The objective of this challenge was to extend the recursive service catalog by implementing functions that can:
+
+- Search for a service in any category.
+- Return the complete hierarchical path to a service.
+- Calculate package prices with a 10% discount.
+- Find all services within a specified price range.
+
+The implementation uses recursion to process categories and subcategories without requiring a fixed number of hierarchy levels.
+
+## 2. Implemented Functions
+
+### findService(category, name)
+
+Searches for a service by name in the current category and its subcategories.
+
+Returns the service object if found, or `null` if it does not exist.
+
+Uses early returns to stop searching immediately after finding a match.
+
+### getServicePath(category, name)
+
+Returns an array containing the complete path from the starting category to the requested service.
+
+Example:
+
+`["Patitas", "Cirugías", "Esterilización", "Gata"]`
+
+Returns `null` if the service does not exist.
+
+### sumServicePrices(category)
+
+Recursively adds the prices of all services belonging to a category and its descendants.
+
+This function does not apply discounts.
+
+It is used as a helper for package pricing.
+
+### getPackagePrice(category)
+
+Calls `sumServicePrices()` to obtain the total price and then applies a 10% discount exactly once.
+
+Formula:
+
+`packagePrice = totalPrice * 0.90`
+
+### getServicesInRange(category, min, max)
+
+Recursively searches the catalog and returns an array containing every service whose price is between `min` and `max`, inclusive.
+
+Unlike `findService()`, this function continues searching after finding a match because it must collect all qualifying services.
+
+## 3. Common Mistake: Applying the Discount in Every Recursive Call
+
+The most important error to avoid in this challenge is applying the package discount inside every recursive call.
+
+If each category discounts its subtotal before returning it to its parent, services in nested categories receive multiple discounts.
+
+This produces an incorrect final package price.
+
+### Example: Cirugías
+
+The `Cirugías` category contains:
+
+| Category | Service | Price (COP) |
+|---|---|---:|
+| Esterilización | Gata | $280,000 |
+| Esterilización | Perra | $350,000 |
+| Limpieza dental | Con anestesia | $150,000 |
+| **Total** | | **$780,000** |
+
+### Correct Calculation
+
+First, calculate the total price of all services:
+
+`280000 + 350000 + 150000 = 780000`
+
+Then apply the 10% discount once:
+
+`780000 * 0.90 = 702000`
+
+**Correct package price: $702,000 COP**
+
+### Incorrect Calculation
+
+Suppose the recursive function applies the discount at every category level.
+
+Step 1 — Esterilización:
+
+`(280000 + 350000) * 0.90 = 567000`
+
+Step 2 — Limpieza dental:
+
+`150000 * 0.90 = 135000`
+
+Step 3 — Cirugías:
+
+The parent receives already-discounted values:
+
+`567000 + 135000 = 702000`
+
+It then incorrectly applies another discount:
+
+`702000 * 0.90 = 631800`
+
+**Incorrect package price: $631,800 COP**
+
+### Comparison
+
+| Calculation | Price (COP) |
+|---|---:|
+| Original subtotal | $780,000 |
+| Correct price with one 10% discount | $702,000 |
+| Incorrect price with repeated discounts | $631,800 |
+| Difference | $70,200 |
+
+### Why Is It Incorrect?
+
+Each service in the `Cirugías` package receives a discount at its own subcategory level and another discount at the parent category level.
+
+This is equivalent to multiplying the original total by `0.90` twice:
+
+`780000 * 0.90 * 0.90 = 631800`
+
+That produces an effective discount of 19%, rather than the required 10%.
+
+For categories nested even more deeply, the problem becomes worse because the discount can be applied additional times.
+
+## 4. Solution: Separate Recursion From the Discount
+
+The correct implementation separates the calculation into two functions.
+
+**Recursive helper — sumServicePrices():**
+
+- Visits all services and subcategories.
+- Adds their original prices.
+- Returns the subtotal without applying discounts.
+
+**Main function — getPackagePrice():**
+
+- Calls the recursive helper.
+- Receives the complete subtotal.
+- Applies the 10% discount once.
+- Returns the final package price.
+
+This separation ensures that the discount is independent of the number of category levels.
+
+It also makes the code easier to test, maintain, and understand.
+
+## 5. Testing and Edge Cases
+
+The test file `tests/catalogo.js` covers:
+
+- Finding services directly inside main categories.
+- Finding services inside deeply nested categories.
+- Returning `null` for nonexistent services.
+- Returning complete service paths.
+- Stopping a recursive search immediately after finding a match.
+- Calculating package prices using a single discount.
+- Returning services within an inclusive price range.
+- Returning an empty array when no services match.
+- Handling categories with no services or subcategories.
+
+Important expected results:
+
+| Test | Expected |
+|---|---|
+| Search for Gata | Service object with price 280000 |
+| Search for Peluquería | `null` |
+| Path to Gata | `["Patitas", "Cirugías", "Esterilización", "Gata"]` |
+| Cirugías subtotal | 780000 |
+| Cirugías package price | 702000 |
+| Empty-category package price | 0 |
+| No services in price range | `[]` |
+
+For the price range from 80000 to 150000, the original catalog contains five matching services. The extended catalog may contain additional matches depending on the price of the newly added ophthalmology service.
+
+## 6. Conclusion
+
+This challenge demonstrated how recursion can be used not only to traverse hierarchical structures but also to search, construct paths, filter results, and combine numerical values.
+
+The most important lessons were:
+
+- Use early returns when searching for a single result.
+- Use arrays and the spread operator to construct hierarchical paths.
+- Combine recursive results when calculating totals or filtering services.
+- Keep business rules such as discounts separate from recursive aggregation.
+- Test nonexistent elements and empty categories.
+
+Separating `sumServicePrices()` from `getPackagePrice()` prevents the repeated-discount error and guarantees that the final discount is applied exactly once.
+

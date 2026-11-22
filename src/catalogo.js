@@ -88,9 +88,84 @@ function getDepth(category) {
     }
     return maxDepth + 1;
 }
-console.log("Total services:", countServices(catalogo));
-console.log("Maximum depth:", getDepth(catalogo));
 
-listCatalog(catalogo);
+// Find a service or return null
+function findService(category, name) {
+    for (const service of category.servicios) {
+        if (service.nombre === name) {
+            return service;
+        }
+    } 
+    for (const subcategory of category.subcategorias) {
+        const result = findService(subcategory, name);
+        if (result !== null) {
+            return result;
+        }
+    }
+    return null;
+}
 
-module.exports = catalogo;
+// Return the full path to a service
+function getServicePath(category, name) {
+    for (const service of category.servicios) {
+        if (service.nombre === name) {
+            return [
+                category.nombre,
+                service.nombre
+            ];
+        }
+    }
+    for (const subcategory of category.subcategorias) {
+        const path = getServicePath(subcategory, name);
+        if (path !== null) {
+            return [
+                category.nombre,
+                ...path
+            ];
+        }
+    }
+    return null;
+}
+
+// A recursive helper that calculates the total price without discounts.
+function sumServicePrices(category) {
+    let total = 0;
+    for (const service of category.servicios) {
+        total += service.precio
+    }
+    for (const subcategory of category.subcategorias) {
+        total += sumServicePrices(subcategory);
+    }
+    return total 
+}
+
+// Calculate a package with a single 10% discount
+function getPackagePrice(category) {
+    let total = sumServicePrices(category);
+    let discountPrice = total * 0.90;
+    return discountPrice;
+}
+
+// Return services within a price range
+function getServicesInRange(category, min, max) {
+    const results = []
+    for (const service of category.servicios) {
+        if (service.precio >= min && service.precio <= max) {
+            results.push(service);
+        }
+    }
+    for (const subcategory of category.subcategorias) {
+        const subResults = getServicesInRange(subcategory, min, max);
+        results.push(...subResults)
+    }
+    return results
+}
+
+module.exports = {
+    catalogo,
+    findService,
+    getServicePath,
+    sumServicePrices,
+    getPackagePrice,
+    getServicesInRange
+};
